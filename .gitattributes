@@ -1,0 +1,7 @@
+# Text files are stored with LF and checked out with the platform's line endings.
+* text=auto
+*.png binary
+*.dll binary
+*.pdb binary
+*.nupkg binary
+*.zip binary

@@ -1,0 +1,119 @@
+# Build, test, pack and smoke-test System.Text.Xml; publish the packages to nuget.org for release tags.
+#
+# Versions: a push to main or a pull request packs 0.1.0-ci.<run number>; a tag v1.2.3 (or v1.2.3-preview.1) packs that
+# version, pushes it to nuget.org and creates a GitHub release with the packages attached. The repository secret
+# NUGET_API_KEY holds a nuget.org API key with push rights for the Dean.* packages; the "nuget" environment can add a
+# required reviewer before anything is published.
+
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  test:
+    name: Build and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-latest, ubuntu-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: .NET SDKs (global.json, and .NET 10 for the net10.0 test runs)
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: NuGet cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.Build.props', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Build (libraries, tools, tests, samples, benchmarks)
+        run: dotnet build System.Text.Xml.slnx -c Release
+      - name: Test
+        run: dotnet test System.Text.Xml.slnx -c Release --no-build --logger trx --results-directory TestResults
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
+
+  pack:
+    name: Pack and smoke-test
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Pack
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -like 'v*') {
+              $version = $env:GITHUB_REF_NAME.Substring(1)
+              ./build/pack.ps1 -Version $version
+          } else {
+              ./build/pack.ps1 -VersionSuffix "ci.$env:GITHUB_RUN_NUMBER"
+          }
+      - name: Smoke test (a consumer project from the packages)
+        shell: pwsh
+        run: ./build/smoke-test.ps1
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/packages
+
+  publish:
+    name: Publish to nuget.org
+    needs: pack
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: write # the GitHub release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Push (packages and their symbols)
+        run: dotnet nuget push "packages/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+      - name: GitHub release
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          # A re-run after a partial publish: the release may exist already (the push skips duplicates).
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+          gh release create "$GITHUB_REF_NAME" packages/*.nupkg packages/*.snupkg --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes $prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}

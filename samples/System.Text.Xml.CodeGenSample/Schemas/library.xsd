@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:library" targetNamespace="urn:library" elementFormDefault="qualified">
+  <xs:element name="library">
+    <xs:annotation><xs:documentation>A library and its books. Change</xs:documentation></xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="name" type="xs:string"/>
+        <xs:element name="book" type="book" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="opened" type="xs:date"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="book">
+    <xs:sequence>
+      <xs:element name="title" type="xs:string"/>
+      <xs:element name="author" type="xs:string" maxOccurs="unbounded"/>
+      <xs:element name="pages" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="isbn" type="xs:string" use="required"/>
+    <xs:attribute name="format" type="format" default="paperback"/>
+  </xs:complexType>
+  <xs:simpleType name="format">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="paperback"/>
+      <xs:enumeration value="hardcover"/>
+      <xs:enumeration value="e-book"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

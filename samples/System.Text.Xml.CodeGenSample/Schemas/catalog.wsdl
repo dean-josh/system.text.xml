@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="urn:catalog" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:catalog" name="CatalogService">
+  <wsdl:types>
+    <xs:schema targetNamespace="urn:catalog" elementFormDefault="qualified">
+      <xs:element name="FindBook">
+        <xs:complexType><xs:sequence><xs:element name="isbn" type="xs:string"/></xs:sequence></xs:complexType>
+      </xs:element>
+      <xs:element name="FindBookResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="title" type="xs:string" minOccurs="0"/>
+            <xs:element name="available" type="xs:boolean"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="FindBookIn"><wsdl:part name="parameters" element="tns:FindBook"/></wsdl:message>
+  <wsdl:message name="FindBookOut"><wsdl:part name="parameters" element="tns:FindBookResponse"/></wsdl:message>
+  <wsdl:portType name="ICatalog">
+    <wsdl:operation name="FindBook">
+      <wsdl:input message="tns:FindBookIn"/>
+      <wsdl:output message="tns:FindBookOut"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="CatalogSoap" type="tns:ICatalog">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="FindBook">
+      <soap:operation soapAction="urn:catalog/ICatalog/FindBook" style="document"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="CatalogService">
+    <wsdl:port name="CatalogSoap" binding="tns:CatalogSoap"><soap:address location="http://localhost/catalog"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

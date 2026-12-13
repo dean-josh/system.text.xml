@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    dotnet-xmlgen: System.Text.Xml models from XML Schema (and WSDL). Install with
+      dotnet tool install -g Dean.dotnet-xmlgen   (or as a local tool: dotnet new tool-manifest; dotnet tool install Dean.dotnet-xmlgen)
+    and run "dotnet xmlgen schema.xsd -o Models.cs -n MyApp.Models".
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The tool runs on .NET 11 when it is installed (data contracts with dictionaries need it), else on .NET 10. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>dotnet-xmlgen</AssemblyName>
+    <RootNamespace>System.Text.Xml.Tools.Cli</RootNamespace>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>dotnet-xmlgen</ToolCommandName>
+    <PackageId>$(XmlToolPackageId)</PackageId>
+    <PackageTags>xml;xsd;wsdl;code-generation;dotnet-tool</PackageTags>
+    <Description>Generates System.Text.Xml models (C#) from XML Schema and WSDL.</Description>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\System.Text.Xml.Tools\System.Text.Xml.Tools.csproj" />
+    <!-- export: the contracts of the model types (System.Text.Xml.Schema.XmlSchemaExporter). -->
+    <ProjectReference Include="..\System.Text.Xml\System.Text.Xml.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="System.Text.Xml.Tools.Tests" />
+  </ItemGroup>
+
+</Project>

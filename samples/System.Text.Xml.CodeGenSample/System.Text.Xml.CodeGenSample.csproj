@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Models generated at build time from Schemas\*.xsd and Schemas\*.wsdl by the System.Text.Xml.Build targets. A project
+    using the NuGet package needs only:
+      <PackageReference Include="Dean.Text.Xml.Build" Version="..." PrivateAssets="all" />
+      <XmlSchema Include="..." Namespace="..." />
+    This sample imports the targets from the source tree and runs the dotnet-xmlgen built here instead.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <XmlGenToolPath>$(MSBuildThisFileDirectory)..\..\src\dotnet-xmlgen\bin\$(Configuration)\net10.0\dotnet-xmlgen.dll</XmlGenToolPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\System.Text.Xml\System.Text.Xml.csproj" />
+    <ProjectReference Include="..\..\src\System.Text.Xml.Soap\System.Text.Xml.Soap.csproj" />
+    <!-- The client generated for the WSDL's service contract (CatalogClient) is a SoapClient. -->
+    <ProjectReference Include="..\..\src\System.Text.Xml.Soap.Http\System.Text.Xml.Soap.Http.csproj" />
+    <ProjectReference Include="..\..\src\System.Text.Xml.SourceGeneration\System.Text.Xml.SourceGeneration.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <!-- Built first: the generator runs it. -->
+    <ProjectReference Include="..\..\src\dotnet-xmlgen\dotnet-xmlgen.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <XmlSchema Include="Schemas\library.xsd" Namespace="CodeGenSample.Library" />
+    <XmlSchema Include="Schemas\catalog.wsdl" Namespace="CodeGenSample.Catalog" />
+  </ItemGroup>
+
+  <Import Project="..\..\src\System.Text.Xml.Build\build\System.Text.Xml.Build.targets" />
+
+</Project>

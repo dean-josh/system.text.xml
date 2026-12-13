@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    Trimmed and Native AOT publishing turn reflection-based serialization off (XmlSerializer.IsReflectionEnabledByDefault),
+    as System.Text.Json does: the trimmer then removes that code, and only source-generated XmlSerializerContext contracts are
+    used. Set XmlSerializerIsReflectionEnabledByDefault to true or false to choose explicitly.
+  -->
+  <PropertyGroup Condition="'$(XmlSerializerIsReflectionEnabledByDefault)' == '' and ('$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true')">
+    <XmlSerializerIsReflectionEnabledByDefault>false</XmlSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(XmlSerializerIsReflectionEnabledByDefault)' != ''">
+    <RuntimeHostConfigurationOption Include="System.Text.Xml.XmlSerializer.IsReflectionEnabledByDefault"
+                                    Value="$(XmlSerializerIsReflectionEnabledByDefault)"
+                                    Trim="true" />
+  </ItemGroup>
+
+</Project>

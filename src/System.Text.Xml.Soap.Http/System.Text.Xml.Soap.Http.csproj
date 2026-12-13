@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SOAP over HTTP for System.Text.Xml.Soap: SoapClient (calls a service contract's operations with HttpClient; SOAP 1.1
+    SOAPAction and SOAP 1.2 action, faults as exceptions, WS-Addressing, header blocks, request and response hooks).
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>System.Text.Xml.Soap.Http</AssemblyName>
+    <PackageId>$(XmlPackageIdBase).Soap.Http</PackageId>
+    <PackageTags>xml;soap;wcf;http;httpclient;client</PackageTags>
+    <RootNamespace>System.Text.Xml.Soap.Http</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>SOAP over HTTP with System.Text.Xml.Soap: SoapClient calls service contract operations through HttpClient (SOAP 1.1 and 1.2, faults, WS-Addressing).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\System.Text.Xml\System.Text.Xml.csproj" />
+    <ProjectReference Include="..\System.Text.Xml.Soap\System.Text.Xml.Soap.csproj" />
+    <ProjectReference Include="..\System.Text.Xml.Http\System.Text.Xml.Http.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="System.Text.Xml.Soap.Http.Tests" />
+  </ItemGroup>
+
+</Project>

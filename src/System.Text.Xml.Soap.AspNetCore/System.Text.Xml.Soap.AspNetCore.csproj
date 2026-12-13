@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SOAP services on ASP.NET Core with System.Text.Xml.Soap: MapSoapService runs an implementation of a service contract
+    (SOAP 1.1 and 1.2 over HTTP, dispatch by action, faults, WS-Addressing replies, WS-Security validation).
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>System.Text.Xml.Soap.AspNetCore</AssemblyName>
+    <PackageId>$(XmlPackageIdBase).Soap.AspNetCore</PackageId>
+    <PackageTags>xml;soap;wcf;corewcf;aspnetcore;service</PackageTags>
+    <RootNamespace>System.Text.Xml.Soap.AspNetCore</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>SOAP services on ASP.NET Core with System.Text.Xml.Soap: MapSoapService runs an implementation of a service contract (SOAP 1.1 and 1.2, faults, WS-Addressing, WS-Security).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\System.Text.Xml\System.Text.Xml.csproj" />
+    <ProjectReference Include="..\System.Text.Xml.Soap\System.Text.Xml.Soap.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="System.Text.Xml.Soap.AspNetCore.Tests" />
+  </ItemGroup>
+
+</Project>

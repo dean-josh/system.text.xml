@@ -1,0 +1,50 @@
+<Project>
+
+  <!-- The settings of every project, then the package metadata of the shipped ones (everything under src). -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <!--
+      Versions: VersionPrefix here; a build sets VersionSuffix (CI: ci.<build id>) or Version (a release tag).
+      A local "dotnet pack" gives 0.1.0-preview.
+    -->
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionSuffix Condition="'$(VersionSuffix)' == '' and '$(Version)' == ''">preview</VersionSuffix>
+
+    <!--
+      Package ids: Dean.Text.Xml, Dean.Text.Xml.Soap, ... (nuget.org reserves System.* for Microsoft), and Dean.dotnet-xmlgen
+      for the tool, whose command stays dotnet-xmlgen. Assembly and namespace names are System.Text.Xml.*.
+    -->
+    <XmlPackageIdBase Condition="'$(XmlPackageIdBase)' == ''">Dean.Text.Xml</XmlPackageIdBase>
+    <XmlToolPackageId Condition="'$(XmlToolPackageId)' == ''">Dean.dotnet-xmlgen</XmlToolPackageId>
+
+    <IsPackable>true</IsPackable>
+    <Authors>Josh Dean</Authors>
+    <Copyright>Copyright (c) 2026 Josh Dean</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- Source Link needs a git repository: on build servers only (a local copy need not be one). -->
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+
+  <!--
+    On build servers (GitHub Actions sets CI): reproducible package contents, and Source Link (the .NET SDK has it for
+    GitHub remotes) with the repository URL from the git remote, so debuggers fetch the exact sources of a package.
+  -->
+  <PropertyGroup Condition="'$(TF_BUILD)' == 'true' or '$(CI)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <EnableSourceLink>true</EnableSourceLink>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>

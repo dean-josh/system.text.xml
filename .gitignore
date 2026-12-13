@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+benchmarks/System.Text.Xml.StartupProbe/results/
+artifacts/
+.nuget/
+BenchmarkDotNet.Artifacts/
+.claude-tmp/
+System.Text.Xml.zip

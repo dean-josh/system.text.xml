@@ -1,0 +1,58 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>System.Text.Xml</AssemblyName>
+    <PackageId>$(XmlPackageIdBase)</PackageId>
+    <PackageTags>xml;utf8;serialization;serializer;xpath;dom;aot;source-generator</PackageTags>
+    <RootNamespace>System.Text.Xml</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Missing XML comments on every member are not useful noise during early development. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>A System.Text.Json-style, high-performance UTF-8 XML reader, writer, DOM and serializer.</Description>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!-- Trimming and Native AOT: the analyzers check that only reflection-based APIs (annotated) need unreferenced or dynamic
+       code; source-generated contexts do not. -->
+  <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Memory" Version="4.6.3" />
+    <PackageReference Include="System.Buffers" Version="4.6.1" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.13" />
+    <PackageReference Include="System.Threading.Tasks.Extensions" Version="4.6.3" />
+    <!-- PipeReader / PipeWriter overloads; part of the shared framework on net10.0. -->
+    <PackageReference Include="System.IO.Pipelines" Version="10.0.13" />
+    <!-- Immutable collections (ImmutableList<T>, ImmutableDictionary<TKey, TValue>, ...); part of the shared framework on net10.0. -->
+    <PackageReference Include="System.Collections.Immutable" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="System.Text.Xml.Tests" />
+    <!-- Layered library: converter and streaming internals (resumable converters, write/read stacks, input buffers), reader/writer options and the netstandard2.0 polyfills. -->
+    <InternalsVisibleTo Include="System.Text.Xml.Soap" />
+    <InternalsVisibleTo Include="System.Text.Xml.Security" />
+    <InternalsVisibleTo Include="System.Text.Xml.Xsl" />
+    <InternalsVisibleTo Include="System.Text.Xml.Xsl.Tests" />
+    <InternalsVisibleTo Include="System.Text.Xml.Soap.Tests" />
+  </ItemGroup>
+
+  <!--
+    The source generator ships in this package (analyzers/dotnet/cs), as System.Text.Json's does: referencing the package
+    is enough for [XmlSerializable] contexts. It is built first and not a package dependency.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\System.Text.Xml.SourceGeneration\System.Text.Xml.SourceGeneration.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="..\System.Text.Xml.SourceGeneration\bin\$(Configuration)\netstandard2.0\System.Text.Xml.SourceGeneration.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
+  <!-- Imported by consuming projects (package): turns reflection-based serialization off for trimmed / Native AOT publishing. -->
+  <ItemGroup>
+    <None Include="buildTransitive\System.Text.Xml.targets" Pack="true" PackagePath="buildTransitive\netstandard2.0\$(PackageId).targets;buildTransitive\net10.0\$(PackageId).targets" />
+  </ItemGroup>
+
+</Project>
