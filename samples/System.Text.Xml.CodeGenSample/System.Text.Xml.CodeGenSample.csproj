@@ -3,7 +3,7 @@
   <!--
     Models generated at build time from Schemas\*.xsd and Schemas\*.wsdl by the System.Text.Xml.Build targets. A project
     using the NuGet package needs only:
-      <PackageReference Include="Dean.Text.Xml.Build" Version="..." PrivateAssets="all" />
+      <PackageReference Include="XmlNext.Build" Version="..." PrivateAssets="all" />
       <XmlSchema Include="..." Namespace="..." />
     This sample imports the targets from the source tree and runs the dotnet-xmlgen built here instead.
   -->

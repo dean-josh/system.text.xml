@@ -12,11 +12,11 @@
     <VersionSuffix Condition="'$(VersionSuffix)' == '' and '$(Version)' == ''">preview</VersionSuffix>
 
     <!--
-      Package ids: Dean.Text.Xml, Dean.Text.Xml.Soap, ... (nuget.org reserves System.* for Microsoft), and Dean.dotnet-xmlgen
+      Package ids: XmlNext, XmlNext.Soap, ... (nuget.org reserves System.* for Microsoft), and XmlNext.dotnet-xmlgen
       for the tool, whose command stays dotnet-xmlgen. Assembly and namespace names are System.Text.Xml.*.
     -->
-    <XmlPackageIdBase Condition="'$(XmlPackageIdBase)' == ''">Dean.Text.Xml</XmlPackageIdBase>
-    <XmlToolPackageId Condition="'$(XmlToolPackageId)' == ''">Dean.dotnet-xmlgen</XmlToolPackageId>
+    <XmlPackageIdBase Condition="'$(XmlPackageIdBase)' == ''">XmlNext</XmlPackageIdBase>
+    <XmlToolPackageId Condition="'$(XmlToolPackageId)' == ''">XmlNext.dotnet-xmlgen</XmlToolPackageId>
 
     <IsPackable>true</IsPackable>
     <Authors>Josh Dean</Authors>

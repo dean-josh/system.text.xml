@@ -171,7 +171,7 @@ internal sealed class SystemPropertyExpr(Expr name, IReadOnlyDictionary<string, 
         {
             "version" => 1.0,
             "vendor" => "System.Text.Xml",
-            "vendor-url" => "https://www.nuget.org/packages/Dean.Text.Xml.Xsl",
+            "vendor-url" => "https://www.nuget.org/packages/XmlNext.Xsl",
             _ => string.Empty,
         };
     }

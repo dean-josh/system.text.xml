@@ -4,7 +4,7 @@ A UTF-8 XML library for .NET designed the same way as **System.Text.Json**: a fo
 
 Targets **netstandard2.0**, **net10.0** and **net11.0** (the ASP.NET Core and HTTP packages net10.0 and net11.0). Open `System.Text.Xml.slnx` in Visual Studio 2026 (or run `dotnet build` / `dotnet test`, which runs the tests on both .NET 10 and .NET 11). The code uses the latest C# (`LangVersion` `latest`, C# 15 with the .NET 11 SDK) on every target, so the .NET 11 SDK is required to build, and the .NET 10 runtime to run the net10.0 tests.
 
-On nuget.org the packages are `Dean.Text.Xml`, `Dean.Text.Xml.Soap`, ... and the tool `Dean.dotnet-xmlgen` (see [Packages and CI](#packages-and-ci)): `dotnet add package Dean.Text.Xml`.
+On nuget.org the packages are `XmlNext`, `XmlNext.Soap`, ... and the tool `XmlNext.dotnet-xmlgen` (see [Packages and CI](#packages-and-ci)): `dotnet add package XmlNext`.
 
 ## How it maps to System.Text.Json
 
@@ -1028,16 +1028,16 @@ System.Xml.XmlDocument wsdl = SoapWsdlExporter.GetWsdl(ShopXmlContext.Default.IS
 `dotnet-xmlgen` generates System.Text.Xml models (C#) from XML Schema and WSDL 1.1, like xsd.exe and dotnet-svcutil do for System.Xml and WCF, and exports XML Schema from model types (see below):
 
 ```
-dotnet tool install -g Dean.dotnet-xmlgen
+dotnet tool install -g XmlNext.dotnet-xmlgen
 dotnet xmlgen orders.xsd -o Models/Orders.cs -n Contoso.Orders
 dotnet xmlgen https://example.com/orders?wsdl -o Services/Orders.cs -n Contoso.Services
 ```
 
-Or at build time, with the `Dean.Text.Xml.Build` package (the generated files go to `obj/` and are compiled with the project; see `samples/System.Text.Xml.CodeGenSample`):
+Or at build time, with the `XmlNext.Build` package (the generated files go to `obj/` and are compiled with the project; see `samples/System.Text.Xml.CodeGenSample`):
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="Dean.Text.Xml.Build" Version="0.1.0-preview" PrivateAssets="all" />
+  <PackageReference Include="XmlNext.Build" Version="0.1.0-preview" PrivateAssets="all" />
   <XmlSchema Include="Schemas\orders.xsd" Namespace="Contoso.Orders" />
   <XmlSchema Include="Services\orders.wsdl" Namespace="Contoso.Services" />
 </ItemGroup>
@@ -1259,21 +1259,21 @@ Override `SupportsSimpleContent`, `ReadFromString` and `WriteToString` to allow 
 
 ## Packages and CI
 
-The packages are published on nuget.org as `Dean.Text.Xml.*` (nuget.org reserves `System.*` for Microsoft); the assemblies and namespaces are `System.Text.Xml.*`.
+The packages are published on nuget.org as `XmlNext.*` (nuget.org reserves `System.*` for Microsoft); the assemblies and namespaces are `System.Text.Xml.*`.
 
 | Package | Contents |
 | --- | --- |
-| `Dean.Text.Xml` | System.Text.Xml: the reader, writer, DOM, XPath and serializer (netstandard2.0, net10.0, net11.0), with the source generator (`analyzers/dotnet/cs`) and the trimming/AOT build settings. |
-| `Dean.Text.Xml.Soap` | SOAP envelopes, message and service contracts, WS-Addressing and WS-Security. |
-| `Dean.Text.Xml.Security` | XML canonicalization (Canonical XML 1.0 and 1.1, Exclusive C14N) and XML signatures (XML-DSig). |
-| `Dean.Text.Xml.Xsl` | XSLT 1.0, 2.0 and 3.0 transformations of the DOMs. |
-| `Dean.Text.Xml.Http` | `HttpClient` / `HttpContent` extensions and `XmlContent` (net10.0, net11.0). |
-| `Dean.Text.Xml.Soap.Http` | `SoapClient`: SOAP 1.1 and 1.2 over `HttpClient` (net10.0, net11.0). |
-| `Dean.Text.Xml.AspNetCore` | Minimal API results and `XmlBody<T>`, request/response extensions, MVC formatters (net10.0, net11.0). |
-| `Dean.Text.Xml.Soap.AspNetCore` | `MapSoapService`: SOAP services on ASP.NET Core (net10.0, net11.0). |
-| `Dean.Text.Xml.Tools` | The code generation engine (`XmlCodeGenerator`, `XmlCodeGenerationSettings`, `XmlSchemaInferrer`), for using it from code. |
-| `Dean.dotnet-xmlgen` | The command-line tool (`dotnet tool install Dean.dotnet-xmlgen`; the command is `dotnet xmlgen`). |
-| `Dean.Text.Xml.Build` | Build-time generation from `<XmlSchema>` items (a development dependency that carries the tool). |
+| `XmlNext` | System.Text.Xml: the reader, writer, DOM, XPath and serializer (netstandard2.0, net10.0, net11.0), with the source generator (`analyzers/dotnet/cs`) and the trimming/AOT build settings. |
+| `XmlNext.Soap` | SOAP envelopes, message and service contracts, WS-Addressing and WS-Security. |
+| `XmlNext.Security` | XML canonicalization (Canonical XML 1.0 and 1.1, Exclusive C14N) and XML signatures (XML-DSig). |
+| `XmlNext.Xsl` | XSLT 1.0, 2.0 and 3.0 transformations of the DOMs. |
+| `XmlNext.Http` | `HttpClient` / `HttpContent` extensions and `XmlContent` (net10.0, net11.0). |
+| `XmlNext.Soap.Http` | `SoapClient`: SOAP 1.1 and 1.2 over `HttpClient` (net10.0, net11.0). |
+| `XmlNext.AspNetCore` | Minimal API results and `XmlBody<T>`, request/response extensions, MVC formatters (net10.0, net11.0). |
+| `XmlNext.Soap.AspNetCore` | `MapSoapService`: SOAP services on ASP.NET Core (net10.0, net11.0). |
+| `XmlNext.Tools` | The code generation engine (`XmlCodeGenerator`, `XmlCodeGenerationSettings`, `XmlSchemaInferrer`), for using it from code. |
+| `XmlNext.dotnet-xmlgen` | The command-line tool (`dotnet tool install XmlNext.dotnet-xmlgen`; the command is `dotnet xmlgen`). |
+| `XmlNext.Build` | Build-time generation from `<XmlSchema>` items (a development dependency that carries the tool). |
 
 Building the packages locally needs PowerShell 7 (`pwsh`):
 
@@ -1288,7 +1288,7 @@ pwsh ./build/smoke-test.ps1                 # a new project consumes the package
   - **Build and test:** on Windows and Linux, for every push to `main` and every pull request; the test results are uploaded as artifacts.
   - **Pack:** packs `0.1.0-ci.<run number>`, runs the smoke test, and uploads the packages as the `packages` artifact.
   - **Publish:** a tag `v1.2.3` (or `v1.2.3-preview.1`) packs that version, pushes the packages and symbols to nuget.org, and creates a GitHub release with them attached (a pre-release for versions with a suffix).
-- **Setting up a release:** create the repository secret `NUGET_API_KEY` (a nuget.org API key scoped to push `Dean.*`), and optionally an environment named `nuget` with a required reviewer. Then `git tag v0.1.0` and `git push origin v0.1.0`.
+- **Setting up a release:** create the repository secret `NUGET_API_KEY` (a nuget.org API key scoped to push `XmlNext*`), and optionally an environment named `nuget` with a required reviewer. Then `git tag v0.1.0` and `git push origin v0.1.0`.
 
 ## Benchmarks
 

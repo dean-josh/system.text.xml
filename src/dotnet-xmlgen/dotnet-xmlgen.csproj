@@ -2,7 +2,7 @@
 
   <!--
     dotnet-xmlgen: System.Text.Xml models from XML Schema (and WSDL). Install with
-      dotnet tool install -g Dean.dotnet-xmlgen   (or as a local tool: dotnet new tool-manifest; dotnet tool install Dean.dotnet-xmlgen)
+      dotnet tool install -g XmlNext.dotnet-xmlgen   (or as a local tool: dotnet new tool-manifest; dotnet tool install XmlNext.dotnet-xmlgen)
     and run "dotnet xmlgen schema.xsd -o Models.cs -n MyApp.Models".
   -->
   <PropertyGroup>

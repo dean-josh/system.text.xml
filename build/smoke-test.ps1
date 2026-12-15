@@ -10,8 +10,8 @@
 #>
 param(
     [string] $Packages = (Join-Path $PSScriptRoot '..' 'artifacts' 'packages'),
-    [string] $PackageIdBase = 'Dean.Text.Xml',
-    [string] $ToolPackageId = 'Dean.dotnet-xmlgen'
+    [string] $PackageIdBase = 'XmlNext',
+    [string] $ToolPackageId = 'XmlNext.dotnet-xmlgen'
 )
 
 $ErrorActionPreference = 'Stop'

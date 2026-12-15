@@ -2,7 +2,7 @@
 #
 # Versions: a push to main or a pull request packs 0.1.0-ci.<run number>; a tag v1.2.3 (or v1.2.3-preview.1) packs that
 # version, pushes it to nuget.org and creates a GitHub release with the packages attached. The repository secret
-# NUGET_API_KEY holds a nuget.org API key with push rights for the Dean.* packages; the "nuget" environment can add a
+# NUGET_API_KEY holds a nuget.org API key with push rights for the XmlNext* packages; the "nuget" environment can add a
 # required reviewer before anything is published.
 
 name: CI
