@@ -8,4 +8,13 @@
     <!-- Only the projects under src are packages (src/Directory.Build.props). -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>
+
+  <!--
+    The code used to live in the System.Text.Xml namespace, inside System and System.Text, so their types needed no using
+    directives. Global usings keep that (the SDK writes them even with ImplicitUsings off).
+  -->
+  <ItemGroup>
+    <Using Include="System" />
+    <Using Include="System.Text" />
+  </ItemGroup>
 </Project>

@@ -1,20 +1,20 @@
 using System.Reflection;
 using System.Runtime.Loader;
-using System.Text.Xml.Schema;
-using System.Text.Xml.Serialization;
+using XmlNext.Text.Xml.Schema;
+using XmlNext.Text.Xml.Serialization;
 using System.Xml;
 using System.Xml.Schema;
 
-namespace System.Text.Xml.Tools.Cli;
+namespace XmlNext.Text.Xml.Tools.Cli;
 
 /// <summary>
-/// <c>dotnet xmlgen export</c>: the XML Schema of model types in a compiled assembly, from System.Text.Xml's contracts
+/// <c>dotnet xmlgen export</c>: the XML Schema of model types in a compiled assembly, from XmlNext.Text.Xml's contracts
 /// (<see cref="XmlSchemaExporter"/>).
 /// </summary>
 internal static class SchemaExport
 {
     /// <summary>
-    /// Loads <paramref name="assemblyPath"/> (with its dependencies; System.Text.Xml is the tool's own) and writes the schemas
+    /// Loads <paramref name="assemblyPath"/> (with its dependencies; XmlNext.Text.Xml is the tool's own) and writes the schemas
     /// of the types: those named, else every public type with an <c>[XmlRoot]</c>. Returns the files written.
     /// </summary>
     public static List<string> Run(string assemblyPath, IReadOnlyList<string> typeNames, string? contextName, string output)
@@ -52,11 +52,11 @@ internal static class SchemaExport
         ?? assembly.GetExportedTypes().SingleOrDefault(t => t.Name == name || t.FullName == name)
         ?? throw new XmlCodeGenerationException($"The type '{name}' was not found in '{assembly.GetName().Name}' (give its full name).");
 
-    /// <summary>The public types marked [XmlRoot] (System.Text.Xml's or System.Xml.Serialization's), in name order.</summary>
+    /// <summary>The public types marked [XmlRoot] (XmlNext.Text.Xml's or System.Xml.Serialization's), in name order.</summary>
     private static Type[] RootTypes(Assembly assembly) =>
         assembly.GetExportedTypes()
             .Where(t => !t.IsGenericTypeDefinition && t.GetCustomAttributesData().Any(a => a.AttributeType.Name == "XmlRootAttribute" &&
-                a.AttributeType.Namespace is "System.Text.Xml.Serialization" or "System.Xml.Serialization"))
+                a.AttributeType.Namespace is "XmlNext.Text.Xml.Serialization" or "System.Xml.Serialization"))
             .OrderBy(t => t.FullName, StringComparer.Ordinal)
             .ToArray();
 
@@ -95,7 +95,7 @@ internal static class SchemaExport
             string unique = name;
             for (int i = 1; !taken.Add(unique); i++)
             {
-                unique = Path.GetFileNameWithoutExtension(name) + i.ToString(Globalization.CultureInfo.InvariantCulture) + ".xsd";
+                unique = Path.GetFileNameWithoutExtension(name) + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".xsd";
             }
 
             fileNames[ns] = unique;
@@ -140,7 +140,7 @@ internal static class SchemaExport
         return (name.Length == 0 || name.Contains("www.", StringComparison.OrdinalIgnoreCase) ? "schema" : name) + ".xsd";
     }
 
-    /// <summary>Loads the model assembly and its dependencies; System.Text.Xml resolves to the tool's, so the contracts are the tool's.</summary>
+    /// <summary>Loads the model assembly and its dependencies; XmlNext.Text.Xml resolves to the tool's, so the contracts are the tool's.</summary>
     private sealed class ModelLoadContext(string path) : AssemblyLoadContext("xmlgen-export", isCollectible: false)
     {
         private readonly AssemblyDependencyResolver _resolver = new(path);

@@ -1,8 +1,8 @@
-# Build, test, pack and smoke-test System.Text.Xml; publish the packages to nuget.org for release tags.
+# Build, test, pack and smoke-test XmlNext.Text.Xml; publish the packages to nuget.org for release tags.
 #
 # Versions: a push to main or a pull request packs 0.1.0-ci.<run number>; a tag v1.2.3 (or v1.2.3-preview.1) packs that
 # version, pushes it to nuget.org and creates a GitHub release with the packages attached. The repository secret
-# NUGET_API_KEY holds a nuget.org API key with push rights for the XmlNext* packages; the "nuget" environment can add a
+# NUGET_API_KEY holds a nuget.org API key with push rights for the XmlNext.* packages; the "nuget" environment can add a
 # required reviewer before anything is published.
 
 name: CI
@@ -47,9 +47,9 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.Build.props', 'global.json') }}
           restore-keys: nuget-${{ runner.os }}-
       - name: Build (libraries, tools, tests, samples, benchmarks)
-        run: dotnet build System.Text.Xml.slnx -c Release
+        run: dotnet build XmlNext.Text.Xml.slnx -c Release
       - name: Test
-        run: dotnet test System.Text.Xml.slnx -c Release --no-build --logger trx --results-directory TestResults
+        run: dotnet test XmlNext.Text.Xml.slnx -c Release --no-build --logger trx --results-directory TestResults
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

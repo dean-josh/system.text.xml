@@ -1,14 +1,14 @@
-# System.Text.Xml
+# XmlNext.Text.Xml
 
 A UTF-8 XML library for .NET designed the same way as **System.Text.Json**: a forward-only `ref struct` reader, a low-allocation writer, a pooled read-only DOM, a mutable DOM, and a contract-based serializer with converters, options and attributes.
 
-Targets **netstandard2.0**, **net10.0** and **net11.0** (the ASP.NET Core and HTTP packages net10.0 and net11.0). Open `System.Text.Xml.slnx` in Visual Studio 2026 (or run `dotnet build` / `dotnet test`, which runs the tests on both .NET 10 and .NET 11). The code uses the latest C# (`LangVersion` `latest`, C# 15 with the .NET 11 SDK) on every target, so the .NET 11 SDK is required to build, and the .NET 10 runtime to run the net10.0 tests.
+Targets **netstandard2.0**, **net10.0** and **net11.0** (the ASP.NET Core and HTTP packages net10.0 and net11.0). Open `XmlNext.Text.Xml.slnx` in Visual Studio 2026 (or run `dotnet build` / `dotnet test`, which runs the tests on both .NET 10 and .NET 11). The code uses the latest C# (`LangVersion` `latest`, C# 15 with the .NET 11 SDK) on every target, so the .NET 11 SDK is required to build, and the .NET 10 runtime to run the net10.0 tests.
 
-On nuget.org the packages are `XmlNext`, `XmlNext.Soap`, ... and the tool `XmlNext.dotnet-xmlgen` (see [Packages and CI](#packages-and-ci)): `dotnet add package XmlNext`.
+On nuget.org the packages are `XmlNext.Text.Xml`, `XmlNext.Text.Xml.Soap`, ... and the tool `XmlNext.dotnet-xmlgen` (see [Packages and CI](#packages-and-ci)): `dotnet add package XmlNext.Text.Xml`.
 
 ## How it maps to System.Text.Json
 
-| System.Text.Json | System.Text.Xml | Notes |
+| System.Text.Json | XmlNext.Text.Xml | Notes |
 |---|---|---|
 | `Utf8JsonReader` | `Utf8XmlReader` | `ref struct`, UTF-8, resumable with `isFinalBlock`/`XmlReaderState` |
 | `Utf8JsonWriter` | `Utf8XmlWriter` | `IBufferWriter<byte>` or `Stream`, validation, indentation |
@@ -16,7 +16,7 @@ On nuget.org the packages are `XmlNext`, `XmlNext.Soap`, ... and the tool `XmlNe
 | `JsonReaderOptions` / `JsonWriterOptions` | `XmlReaderOptions` / `XmlWriterOptions` | |
 | `JsonEncodedText` | `XmlEncodedName` | XML names need validation, not escaping |
 | `JsonDocument` / `JsonElement` / `JsonProperty` | `XmlDocument` / `XmlElement` / `XmlAttribute` | Pooled, read-only, rows over the original bytes; keeps the declaration, DOCTYPE, comments and PIs |
-| `JsonNode` / `JsonObject` / `JsonValue` | `XmlNode` / `XmlDocumentNode` / `XmlElementNode` / `XmlTextNode` | Mutable DOM (`System.Text.Xml.Nodes`); `XmlDocumentNode` replaces `System.Xml.XmlDocument` |
+| `JsonNode` / `JsonObject` / `JsonValue` | `XmlNode` / `XmlDocumentNode` / `XmlElementNode` / `XmlTextNode` | Mutable DOM (`XmlNext.Text.Xml.Nodes`); `XmlDocumentNode` replaces `System.Xml.XmlDocument` |
 | `JsonSerializer` | `XmlSerializer` | Same overload set (string, bytes, Stream, async, reader/writer, DOM) |
 | `JsonSerializerOptions` | `XmlSerializerOptions` | Becomes read-only after first use; caches contracts |
 | `JsonConverter<T>` / `JsonConverterFactory` | `XmlConverter<T>` / `XmlConverterFactory` | See the converter contract below |
@@ -26,7 +26,7 @@ On nuget.org the packages are `XmlNext`, `XmlNext.Soap`, ... and the tool `XmlNe
 | `[JsonPolymorphic]` / `[JsonDerivedType]` | `[XmlInclude]` | Written as `xsi:type`, like XmlSerializer |
 | `[JsonInclude]`, `[JsonRequired]`, `[JsonConstructor]`, `[JsonConverter]` | `[XmlIncludeMember]`, `[XmlRequired]`, `[XmlConstructor]`, `[XmlConverter]` | Extensions with no XmlSerializer equivalent |
 
-> Several names (`XmlDocument`, `XmlElement`, `XmlSerializer`, `XmlException`, `XmlNode`, `XmlQualifiedName` and all the serialization attributes) intentionally mirror .NET names and therefore also exist in `System.Xml` / `System.Xml.Serialization`. They live in `System.Text.Xml*` namespaces; if a file imports both, use an alias.
+> Several names (`XmlDocument`, `XmlElement`, `XmlSerializer`, `XmlException`, `XmlNode`, `XmlQualifiedName` and all the serialization attributes) intentionally mirror .NET names and therefore also exist in `System.Xml` / `System.Xml.Serialization`. They live in `XmlNext.Text.Xml*` namespaces; if a file imports both, use an alias.
 
 ## Documents, encodings and comments
 
@@ -85,8 +85,8 @@ The attributes have the same names, constructors and properties as `System.Xml.S
 
 Types annotated with the **System.Xml.Serialization** attributes themselves are serialized too, without changes, by reflection and by a source-generated context alike:
 
-- **The attributes** are read as the System.Text.Xml attributes of the same names when a contract is built (serialization speed is unaffected). On a member or type with both, the System.Text.Xml attribute of a kind wins.
-- **`XSpecified` and `ShouldSerializeX()`** are honored on these types, exactly as XmlSerializer does: a public `bool {Member}Specified` field or property and a public `bool ShouldSerialize{Member}()` method decide whether the member is written, and reading the member sets `{Member}Specified`. Types that use the System.Text.Xml attributes keep the nullable-only rule (see [Optional values](#optional-values-nullable-types-not-xspecified)).
+- **The attributes** are read as the XmlNext.Text.Xml attributes of the same names when a contract is built (serialization speed is unaffected). On a member or type with both, the XmlNext.Text.Xml attribute of a kind wins.
+- **`XSpecified` and `ShouldSerializeX()`** are honored on these types, exactly as XmlSerializer does: a public `bool {Member}Specified` field or property and a public `bool ShouldSerialize{Member}()` method decide whether the member is written, and reading the member sets `{Member}Specified`. Types that use the XmlNext.Text.Xml attributes keep the nullable-only rule (see [Optional values](#optional-values-nullable-types-not-xspecified)).
 - **System.Xml DOM types** in `[XmlAnyElement]` (`System.Xml.XmlElement`, `System.Xml.XmlNode`, single, array or list) and `[XmlAnyAttribute]` (`System.Xml.XmlAttribute[]`) members, and `System.Xml.XmlElement` / `XmlNode` members, are supported.
 - **Source generation:** list the types with `[XmlSerializable(typeof(...))]` as usual; the generator copies the System.Xml.Serialization attributes into the metadata and emits the `ShouldSerialize` methods, so no reflection is needed.
 - **Element order** follows XmlSerializer: each class's members by `Order`, base class first.
@@ -141,7 +141,7 @@ Types marked `[DataContract]` / `[CollectionDataContract]` (System.Runtime.Seria
 
 ### Working alongside System.Xml (gradual migration)
 
-The serializer reads from System.Xml's `XmlReader` and writes to its `XmlWriter`, so one component can move to System.Text.Xml while the code around it keeps its System.Xml pipeline:
+The serializer reads from System.Xml's `XmlReader` and writes to its `XmlWriter`, so one component can move to XmlNext.Text.Xml while the code around it keeps its System.Xml pipeline:
 
 ```csharp
 // Write an element into a document another component is writing.
@@ -195,8 +195,8 @@ node.WriteTo(xmlWriter);                              // at the writer's positio
 ## Quick start
 
 ```csharp
-using System.Text.Xml;
-using System.Text.Xml.Serialization;
+using XmlNext.Text.Xml;
+using XmlNext.Text.Xml.Serialization;
 
 [XmlRoot("order")]
 public class Order
@@ -434,10 +434,10 @@ A caller-supplied `Utf8XmlWriter` uses its own `XmlWriterOptions`; if it has no 
 
 ## Optional values: nullable types, not `XSpecified`
 
-Optional members are expressed with nullable types. XmlSerializer's `XSpecified` / `ShouldSerializeX()` conventions are deliberately **not** supported on types that use the System.Text.Xml attributes: a `bool AgeSpecified` property is just another member. (Unchanged models that use the System.Xml.Serialization attributes, such as svcutil output, keep them; see [above](#unchanged-systemxmlserialization-models-xsdexe-dotnet-svcutil).)
+Optional members are expressed with nullable types. XmlSerializer's `XSpecified` / `ShouldSerializeX()` conventions are deliberately **not** supported on types that use the XmlNext.Text.Xml attributes: a `bool AgeSpecified` property is just another member. (Unchanged models that use the System.Xml.Serialization attributes, such as svcutil output, keep them; see [above](#unchanged-systemxmlserialization-models-xsdexe-dotnet-svcutil).)
 
 ```csharp
-// System.Xml.Serialization                       // System.Text.Xml
+// System.Xml.Serialization                       // XmlNext.Text.Xml
 public int Age { get; set; }                       public int? Age { get; set; }
 [XmlIgnore] public bool AgeSpecified { get; set; }
 ```
@@ -645,20 +645,20 @@ var options = new XmlSerializerOptions { TypeInfoResolver = XmlTypeInfoResolver.
 ```
 
 - **Options:** `[XmlSourceGenerationOptions]` sets the options the context creates for itself (`AppXmlContext.Default`, or a context created without options): a preset (`XmlSerializerDefaults.Strict`, `SystemXml`) and the options' settings, including `MaxDepth`, `IndentCharacter` / `IndentSize` / `NewLine`, `ReadCommentHandling`, `DocumentTypeHandling`, `ReferenceHandler = XmlKnownReferenceHandler.Preserve` (or `IgnoreCycles`), `NamespacePrefixes = new[] { "o", "urn:orders" }` (prefix/namespace pairs, declared on the root in that order) and `Converters = new[] { typeof(MyConverter) }` (created with their parameterless constructors; invalid types are reported as STXGEN009, odd prefix lists as STXGEN010). So Native AOT applications need not build options by hand.
-- **Setup:** reference the generator as an analyzer: `<ProjectReference Include="...System.Text.Xml.SourceGeneration.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />`.
+- **Setup:** reference the generator as an analyzer: `<ProjectReference Include="...XmlNext.Text.Xml.SourceGeneration.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />`.
 - **What is generated:** contracts for the listed types and every object type they reach (members, `[XmlInclude]` types, constructor parameters). Primitives and collections need no metadata.
 - **Same XML as reflection:** the generator emits metadata (members, attributes, typed accessors, constructors), and the same builder turns metadata into contracts for both paths. So a generated contract produces exactly the XML of the reflection contract; the tests check this type by type.
 - **Serialization fast path:** as STJ's `SerializeHandler`, the generator also emits code that writes each object's members, reading them directly. The element names, namespaces, converters and value rules still come from the contract built at run time (so options and contract modifiers apply), and members it does not handle (choices, inline collections, any-elements, default values, `ShouldSerialize`, members a modifier changed) go through the general path, so the output is unchanged. `GenerationMode = XmlSourceGenerationMode.Metadata` on `[XmlSourceGenerationOptions]` or on one `[XmlSerializable]` turns it off.
 - **No member reflection:** members are read and written through generated typed delegates. Members the generated code cannot reference (non-public `[XmlIncludeMember]` members, `init` setters, non-public constructors, constructors that leave `required` members unset) use `[UnsafeAccessor]` on .NET 8+, and reflection only on older targets or for members of generic types.
 - **Native AOT and trimming:** the context also creates every converter it needs (collections, dictionaries, enums, nullable values, object types) through generic methods, so nothing is built with `MakeGenericType`, and the library is annotated for the trim/AOT analyzers (`IsAotCompatible`).
-  - `XmlSerializer.IsReflectionEnabledByDefault` (the `System.Text.Xml.XmlSerializer.IsReflectionEnabledByDefault` switch, as in STJ) is off under Native AOT and, through the package's build targets, for `PublishTrimmed`/`PublishAot`. The trimmer then removes the reflection-based code. Types the context does not describe throw `NotSupportedException`.
-  - With a project reference instead of the package, set `<RuntimeHostConfigurationOption Include="System.Text.Xml.XmlSerializer.IsReflectionEnabledByDefault" Value="false" Trim="true" />`.
-  - `samples/System.Text.Xml.AotSample` is a Native AOT round-trip check: `dotnet publish -c Release -r win-x64`, then run the executable.
+  - `XmlSerializer.IsReflectionEnabledByDefault` (the `XmlNext.Text.Xml.XmlSerializer.IsReflectionEnabledByDefault` switch, as in STJ) is off under Native AOT and, through the package's build targets, for `PublishTrimmed`/`PublishAot`. The trimmer then removes the reflection-based code. Types the context does not describe throw `NotSupportedException`.
+  - With a project reference instead of the package, set `<RuntimeHostConfigurationOption Include="XmlNext.Text.Xml.XmlSerializer.IsReflectionEnabledByDefault" Value="false" Trim="true" />`.
+  - `samples/XmlNext.Text.Xml.AotSample` is a Native AOT round-trip check: `dotnet publish -c Release -r win-x64`, then run the executable.
   - The context must be the options' resolver (directly, or through `Combine`, `WithAddedModifier` or `TypeInfoResolverChain`): a custom resolver that wraps a context does not pass on its converters.
 
-## SOAP envelopes (System.Text.Xml.Soap)
+## SOAP envelopes (XmlNext.Text.Xml.Soap)
 
-`System.Text.Xml.Soap` is a separate library for SOAP 1.1 and 1.2 envelopes (document/literal). It handles the envelope XML only, not HTTP. Header and body content is serialized by System.Text.Xml with the usual attributes.
+`XmlNext.Text.Xml.Soap` is a separate library for SOAP 1.1 and 1.2 envelopes (document/literal). It handles the envelope XML only, not HTTP. Header and body content is serialized by XmlNext.Text.Xml with the usual attributes.
 
 ```csharp
 // Envelope with typed and raw header blocks
@@ -752,12 +752,12 @@ string xml = SoapSerializer.SerializeMessage(request);  // headers, then <Transf
   object?[] values = SoapSerializer.DeserializeRequest(add, request);
   string reply = SoapSerializer.SerializeReply(add, 5);            // <AddResponse xmlns="urn:calc"><AddResult>5</AddResult></AddResponse>
   ```
-- **Without System.ServiceModel:** `[SoapServiceContract]`, `[SoapOperationContract]` (with `Style` for RPC), `[SoapFaultContract]` and `[SoapMessageParameter]` are System.Text.Xml.Soap's counterparts of WCF's `[ServiceContract]`, `[OperationContract]`, `[FaultContract]` and `[MessageParameter]`, with the same properties and defaults; their operations use the XmlSerializer rules (as with `[XmlSerializerFormat]`), or DataContractSerializer's with `[SoapDataContractFormat]` on the interface or the operation (WCF's `[DataContractFormat]`; `Style` stays on `[SoapOperationContract]`). dotnet-xmlgen generates contracts with them (see below).
+- **Without System.ServiceModel:** `[SoapServiceContract]`, `[SoapOperationContract]` (with `Style` for RPC), `[SoapFaultContract]` and `[SoapMessageParameter]` are XmlNext.Text.Xml.Soap's counterparts of WCF's `[ServiceContract]`, `[OperationContract]`, `[FaultContract]` and `[MessageParameter]`, with the same properties and defaults; their operations use the XmlSerializer rules (as with `[XmlSerializerFormat]`), or DataContractSerializer's with `[SoapDataContractFormat]` on the interface or the operation (WCF's `[DataContractFormat]`; `Style` stays on `[SoapOperationContract]`). dotnet-xmlgen generates contracts with them (see below).
 - **Known types:** WCF's `[ServiceKnownType(typeof(Circle))]` or `[SoapServiceKnownType(typeof(Circle))]` on the interface (every operation) or an operation lets its parameters, return value, message contract members and fault details declared as a base class hold that type, written with `xsi:type` (DataContractSerializer's name under its rules). `SoapOperation.KnownTypes` lists them, and the source generator emits and registers them. Only the `typeof` form: WCF's method-name form (`[ServiceKnownType("GetKnownTypes")]`) is not supported, and members typed `object` do not use them.
 - **WCF's default format:** operations of a contract without `[XmlSerializerFormat]` (WCF uses DataContractSerializer for them) are written and read with DataContractSerializer's rules: their parameters, return values, and message contracts' headers and parts (null as `xsi:nil`, `[DataContract]` names and namespaces, `ArrayOf…` collections). `SerializeMessage` / `DeserializeMessage` on their own keep XmlSerializer's rules.
 - **Not included:** sending messages (no client or HTTP), and SOAP encoding (`OperationFormatUse.Encoded`).
 
-### WS-Security (System.Text.Xml.Soap.Security namespace)
+### WS-Security (XmlNext.Text.Xml.Soap.Security namespace)
 
 The `wsse:Security` header of OASIS Web Services Security 1.0: a `UsernameToken` (UsernameToken Profile 1.0, text or digest password, nonce, created) and a `wsu:Timestamp`. Signatures and encryption are not included.
 
@@ -781,9 +781,9 @@ if (WsSecurityHeader.TryGet(request.Headers, out WsSecurityHeader? security))
 - **Message contracts:** a `[SoapHeader(MustUnderstand = true)] public WsSecurityHeader? Security { get; set; }` member works too, and is read without registration.
 - **Replays:** with `NonceCache = new WsNonceCache()` (one instance for the service, or your own `IWsNonceCache` over a shared store for a farm), `Validate` requires a nonce and a Created time, and refuses a nonce seen before (user name and nonce) within the token's lifetime plus twice the clock skew. Entries expire on their own; a full cache (`MaxEntries`, 100,000) refuses new tokens rather than forgetting live ones.
 
-### WS-Addressing (System.Text.Xml.Soap.Addressing)
+### WS-Addressing (XmlNext.Text.Xml.Soap.Addressing)
 
-`WsAddressingHeaders` holds the message addressing properties: `Action`, `To`, `MessageID`, `RelatesTo`, `From`, `ReplyTo` and `FaultTo`, plus reference parameters. It supports WS-Addressing 1.0 (`http://www.w3.org/2005/08/addressing`) and the August 2004 submission, chosen per message. It lives in System.Text.Xml.Soap; no extra package is needed.
+`WsAddressingHeaders` holds the message addressing properties: `Action`, `To`, `MessageID`, `RelatesTo`, `From`, `ReplyTo` and `FaultTo`, plus reference parameters. It supports WS-Addressing 1.0 (`http://www.w3.org/2005/08/addressing`) and the August 2004 submission, chosen per message. It lives in XmlNext.Text.Xml.Soap; no extra package is needed.
 
 ```csharp
 // Sending: Action and To are mustUnderstand, a new MessageID, an anonymous ReplyTo (as WCF writes them)
@@ -813,11 +813,11 @@ received!.CreateReply("urn:GetQuoteResponse").ApplyTo(response.Headers);
 - **Converters:** the headers are typed blocks named `wsa:…`: `Action`, `MessageID` and `To` as `string`, `RelatesTo` as `WsRelatesTo` (`WsRelatesToConverter`), `From`, `ReplyTo` and `FaultTo` as `WsEndpointReference` (`WsEndpointReferenceConverter`, which takes the version from the element's namespace). A converter for either type in `SerializerOptions.Converters` replaces the built-in one, also for `WsAddressingHeaders` message contract members.
 - **Source generation:** message contracts with `WsSecurityHeader` / `WsAddressingHeaders` members can be listed in an `XmlSerializerContext` (Native AOT). `WsSecurityHeader` gets a contract that uses its converter; `WsAddressingHeaders` gets none, since the SOAP library expands it into blocks written by the converters of their values.
 - **Anonymous:** `WsEndpointReference.CreateAnonymous()` is written as the anonymous address of the version being written.
-- **Not included:** checking a `DuplicateMessageID` (a cache). The HTTP `SOAPAction` / `action` parameter is set by `SoapClient` (System.Text.Xml.Soap.Http).
+- **Not included:** checking a `DuplicateMessageID` (a cache). The HTTP `SOAPAction` / `action` parameter is set by `SoapClient` (XmlNext.Text.Xml.Soap.Http).
 
 ### WS-Security signatures (X.509)
 
-`WsSecuritySignature` signs and checks envelopes as WSS 1.0/1.1 and the X.509 Token Profile describe them (as WCF's certificate message security does), with System.Text.Xml.Security's native signatures:
+`WsSecuritySignature` signs and checks envelopes as WSS 1.0/1.1 and the X.509 Token Profile describe them (as WCF's certificate message security does), with XmlNext.Text.Xml.Security's native signatures:
 
 ```csharp
 var sign = new WsSignatureOptions(clientCertificate) { TokenReference = WsTokenReference.BinarySecurityToken };
@@ -835,9 +835,9 @@ if (!result.IsValid) { /* result.Error */ }
 - **Checks:** the signature, then that the envelope's own Body and Timestamp (and `RequiredSignedHeaders`) are among the signed elements, which defeats signature wrapping (a signed Body moved elsewhere, a new one in its place); duplicated parts are refused; then the timestamp (`ClockSkew`, 5 minutes; xsd:dateTime only). SHA-1 needs `AllowSha1`. Malformed or hostile messages give an invalid result, not an exception.
 - **Not included:** encryption, SAML tokens, WS-SecureConversation, signature confirmation, and replay detection: a signed message can be replayed until its timestamp expires (keep lifetimes short, or record the signature values you have seen), and a client does not tie a signed reply to its request.
 
-## Canonicalization (System.Text.Xml.Security)
+## Canonicalization (XmlNext.Text.Xml.Security)
 
-`XmlCanonicalizer` writes the canonical form (UTF-8) of a document or of an element's subtree, natively on System.Text.Xml's DOMs: no System.Xml DOM and no System.Security.Cryptography.Xml.
+`XmlCanonicalizer` writes the canonical form (UTF-8) of a document or of an element's subtree, natively on XmlNext.Text.Xml's DOMs: no System.Xml DOM and no System.Security.Cryptography.Xml.
 
 ```csharp
 byte[] canonical = XmlCanonicalizer.Canonicalize(xml, XmlCanonicalizationMethod.Exclusive10);
@@ -853,9 +853,9 @@ byte[] subset = XmlCanonicalizer.Canonicalize(body, XmlCanonicalizationMethod.Ex
 - **Not processed:** DOCTYPEs (the parser refuses them by default), so DTD default attributes and entity declarations are not part of the canonical form. XPath-selected node sets other than an element's subtree are not supported.
 - **Checked against .NET:** documents and every element subset of them, on both DOMs and from text, give the same bytes as System.Security.Cryptography.Xml's transforms; Canonical XML 1.1 (which .NET does not implement) is checked against the W3C rules.
 
-## XML signatures (System.Text.Xml.Security)
+## XML signatures (XmlNext.Text.Xml.Security)
 
-`XmlSigner` signs a mutable document (`XmlDocumentNode`); `XmlSignatureVerifier` checks signatures in a read-only `XmlDocument`. Both are native (System.Text.Xml's DOMs and canonicalizer), and interoperate with .NET's `SignedXml` both ways.
+`XmlSigner` signs a mutable document (`XmlDocumentNode`); `XmlSignatureVerifier` checks signatures in a read-only `XmlDocument`. Both are native (XmlNext.Text.Xml's DOMs and canonicalizer), and interoperate with .NET's `SignedXml` both ways.
 
 ```csharp
 // Sign: an enveloped signature over the whole document, with the certificate in KeyInfo.
@@ -879,9 +879,9 @@ bool bodySigned = result.IsValid && result.SignedElements.Any(e => e.LocalName =
 - **Signing in place:** the Signature element is added before the digests are computed, so what is signed is canonicalized in its final context; a failure (an unknown Id) leaves the document as it was. `XmlSignatureOptions` sets the prefix (`ds` by default), the SignedInfo canonicalization, an Id, and the KeyInfo content (the certificate by default, or your own, such as a WS-Security SecurityTokenReference).
 - **Interop with .NET's SignedXml:** use Exclusive XML Canonicalization (the default). With the inclusive methods, SignedXml differs from the specification in two places that this library follows: it does not carry xml:* attributes (xml:lang, xml:space) of ancestors into what is signed, and for SignedInfo it only adds the namespaces in scope at the document element, so a signature under a nested element whose ancestors declare namespaces does not match.
 
-## XSLT (System.Text.Xml.Xsl)
+## XSLT (XmlNext.Text.Xml.Xsl)
 
-`XsltStylesheet` runs XSLT 1.0 stylesheets on System.Text.Xml's documents, natively (no System.Xml.Xsl): the counterpart of `XslCompiledTransform`. Load a stylesheet once; it is immutable and can transform on several threads at once.
+`XsltStylesheet` runs XSLT 1.0 stylesheets on XmlNext.Text.Xml's documents, natively (no System.Xml.Xsl): the counterpart of `XslCompiledTransform`. Load a stylesheet once; it is immutable and can transform on several threads at once.
 
 ```csharp
 XsltStylesheet stylesheet = XsltStylesheet.Load(File.ReadAllText("report.xsl"));
@@ -892,7 +892,7 @@ stylesheet.Transform(input, outputStream);                       // encoded as x
 XmlDocumentNode result = stylesheet.TransformToDocument(input);  // the result tree, to change or query
 ```
 
-- **Language:** all of XSLT 1.0: template rules with modes, priorities and import precedence, named templates and parameters, variables and result tree fragments, `xsl:import` / `xsl:include` / `xsl:apply-imports`, keys, `xsl:number`, sorting, `format-number` with decimal formats, attribute sets, namespace aliases, `xsl:strip-space` / `xsl:preserve-space`, `xsl:message`, simplified stylesheets, and forwards-compatible processing with `xsl:fallback`. Compiled to instructions on System.Text.Xml's XPath engine.
+- **Language:** all of XSLT 1.0: template rules with modes, priorities and import precedence, named templates and parameters, variables and result tree fragments, `xsl:import` / `xsl:include` / `xsl:apply-imports`, keys, `xsl:number`, sorting, `format-number` with decimal formats, attribute sets, namespace aliases, `xsl:strip-space` / `xsl:preserve-space`, `xsl:message`, simplified stylesheets, and forwards-compatible processing with `xsl:fallback`. Compiled to instructions on XmlNext.Text.Xml's XPath engine.
 - **Input and output:** the read-only `XmlDocument` or the mutable `XmlDocumentNode`; output to a `Stream`, a `TextWriter`, a string, a `Utf8XmlWriter` (whose settings then decide the format) or a new `XmlDocumentNode`. The xml, html and text methods, with `indent`, `omit-xml-declaration`, `standalone`, `doctype-public` / `doctype-system`, `cdata-section-elements`, `encoding` (characters it cannot encode become character references) and `disable-output-escaping`.
 - **Arguments:** `XsltArguments.AddParameter` (strings, numbers, booleans, documents and nodes), `AddExtensionObject` (your methods called as `prefix:Method(...)`, matched by name and number of arguments; reflection, so not for trimmed or AOT apps), and `OnMessage` for `xsl:message`.
 - **Nothing outside the stylesheet is read unless you say so:** `xsl:import`, `xsl:include` and `document()` load only through `XsltOptions.ResolveDocument` (your function from an absolute URI to a stream, resolved against `XsltOptions.BaseUri`), and `document()` also needs `EnableDocumentFunction` (off by default, as in `XsltSettings`). Documents are limited to `MaxDocumentSize` (64 MB), and recursion to `MaxDepth` (3,000 template calls) or the thread's stack, whichever comes first, with an `XsltException` rather than a crash.
@@ -900,9 +900,9 @@ XmlDocumentNode result = stylesheet.TransformToDocument(input);  // the result t
 - **Tests:** `XsltCompatibilityTests` runs about 20 stylesheets covering the language with both processors and compares the results; `XsltFeatureTests` covers imports, `document()`, parameters, extension objects, messages, the output methods and errors against XslCompiledTransform where it applies.
 - **XSLT 2.0 and 3.0 (in progress):** a stylesheet whose version is 2.0 or more runs on the XPath 3.1 engine (`XPath3Expression`'s), so all of XPath 3.1 is available (typed values, regular expressions, dates, maps, arrays, JSON, higher-order functions); 1.0 stylesheets keep the XPath 1.0 engine and XslCompiledTransform's results. Done so far: `xsl:function` (typed parameters and results), `xsl:for-each-group` (group-by, group-adjacent, group-starting-with, group-ending-with, composite keys, sorted groups), `xsl:analyze-string` with `regex-group()`, `xsl:sequence`, `as` types on variables, parameters, templates and functions, temporary trees, `xsl:next-match`, tunnel parameters, `xsl:perform-sort`, `xsl:document`, `xsl:namespace`, `xsl:result-document` (secondary results go to `XsltArguments.OpenResultDocument`), character maps, `xsl:mode on-no-match`, `[xsl:]xpath-default-namespace`, `use-when`, `doc()` / `unparsed-text()` (through the resolver), `system-property()` and friends. Errors carry the specification's code in `XsltException.ErrorCode`. XSLT 3.0 control: text value templates (`expand-text`), `xsl:iterate` with `xsl:next-iteration` / `xsl:break` / `xsl:on-completion`, `xsl:try` / `xsl:catch` (with the `$err:*` variables; the failed part's output is discarded), `xsl:where-populated`, `xsl:on-empty` / `xsl:on-non-empty`, `xsl:assert` and `xsl:evaluate`. XSLT 3.0 data: `xsl:map` / `xsl:map-entry`, the `json` and `adaptive` output methods (the principal result is serialized as a sequence; transform to a string, stream or text writer, since there is no tree), `xsl:accumulator` with `accumulator-before()` / `accumulator-after()`, `xsl:merge` (several sources, `sort-before-merge`, `current-merge-group()` / `current-merge-key()`) and `xsl:source-document` (streamable="no"); `xsl:result-document` takes the json and adaptive methods too, and `xsl:evaluate` can call stylesheet functions. Extension objects work in 2.0+ stylesheets as well: a function in a namespace that is not reserved and has no stylesheet function of that name and arity calls the object added for the namespace, with XPath 3.1 values converted to .NET types (and `XPathSequence` / `XPathItem` for anything else); a missing one is XPST0017 when it is called, so `function-available()` can guard it. Not supported: schema awareness, streaming, packages.
 
-## HTTP (System.Text.Xml.Http)
+## HTTP (XmlNext.Text.Xml.Http)
 
-`System.Text.Xml.Http` (net10.0, net11.0) is the counterpart of System.Net.Http.Json: the same methods, with `Xml` in place of `Json`.
+`XmlNext.Text.Xml.Http` (net10.0, net11.0) is the counterpart of System.Net.Http.Json: the same methods, with `Xml` in place of `Json`.
 
 ```csharp
 using System.Net.Http.Xml;
@@ -927,9 +927,9 @@ var content = XmlContent.Create(order, MediaTypeHeaderValue.Parse("text/xml")); 
 - **As in System.Net.Http.Json:** an error status throws `HttpRequestException`; `HttpClient.Timeout` covers reading the body (the async enumerable methods: the headers only); bodies over `MaxResponseContentBufferSize` are rejected; the content type of a response is not checked.
 - **Non-generic serializer overloads:** the core library gained `XmlSerializer` overloads with a non-generic `XmlTypeInfo`, and with a `Type` and an `XmlSerializerContext`, as System.Text.Json has; frameworks that know the type only at run time use them.
 
-## ASP.NET Core (System.Text.Xml.AspNetCore)
+## ASP.NET Core (XmlNext.Text.Xml.AspNetCore)
 
-`System.Text.Xml.AspNetCore` (net10.0, net11.0) is the counterpart of ASP.NET Core's System.Text.Json support, for minimal APIs and MVC.
+`XmlNext.Text.Xml.AspNetCore` (net10.0, net11.0) is the counterpart of ASP.NET Core's System.Text.Json support, for minimal APIs and MVC.
 
 ```csharp
 builder.Services.ConfigureHttpXmlOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, AppXmlContext.Default));
@@ -942,17 +942,17 @@ app.MapPost("/raw", async (HttpContext context) =>
     await context.Response.WriteAsXmlAsync(order);
 });
 
-builder.Services.AddControllers().AddSystemTextXmlFormatters();                            // MVC: XML when asked (Accept)
+builder.Services.AddControllers().AddXmlNextFormatters();                            // MVC: XML when asked (Accept)
 ```
 
 - **Minimal APIs:** `XmlResults.Xml(value)` (options, an `XmlTypeInfo<T>`, content type and status code optional) and `XmlResults.Problem(problemDetails)`. Minimal APIs bind `[FromBody]` as JSON only, so an XML body is an `XmlBody<T>` parameter: a content type that is not XML gets 415, a body that does not deserialize 400 (a `BadHttpRequestException`, which Kestrel and IIS answer with its status code). Both describe themselves for OpenAPI (accepts and produces `application/xml`).
-- **Request and response:** `HttpRequest.ReadFromXmlAsync` (checks the content type; `HasXmlContentType()`), `HttpResponse.WriteAsXmlAsync` (`application/xml; charset=utf-8` unless given). Bodies stream; the encoding rules are System.Text.Xml.Http's.
-- **MVC:** `AddSystemTextXmlFormatters()` adds `SystemTextXmlInputFormatter` (`application/xml`, `text/xml`, `application/*+xml`) and `SystemTextXmlOutputFormatter` (`application/xml`, `text/xml`, `application/problem+xml`) after the JSON ones, so JSON stays the default, and maps the `xml` format (`[FormatFilter]`). Malformed XML is a model state error (400 with `[ApiController]`), as with JSON.
+- **Request and response:** `HttpRequest.ReadFromXmlAsync` (checks the content type; `HasXmlContentType()`), `HttpResponse.WriteAsXmlAsync` (`application/xml; charset=utf-8` unless given). Bodies stream; the encoding rules are XmlNext.Text.Xml.Http's.
+- **MVC:** `AddXmlNextFormatters()` adds `XmlNextInputFormatter` (`application/xml`, `text/xml`, `application/*+xml`) and `XmlNextOutputFormatter` (`application/xml`, `text/xml`, `application/problem+xml`) after the JSON ones, so JSON stays the default, and maps the `xml` format (`[FormatFilter]`). Malformed XML is a model state error (400 with `[ApiController]`), as with JSON.
 - **Problem details** (`ProblemDetails`, `ValidationProblemDetails`) are written as RFC 7807 XML, as ASP.NET Core's own XML formatters write them: `<problem xmlns="urn:ietf:rfc:7807">`, the extensions as elements, validation errors in `<MVC-Errors>`.
-- **Options:** `XmlOptions.SerializerOptions`, configured with `ConfigureHttpXmlOptions` (or `AddSystemTextXmlFormatters(o => ...)`), for every part. For Native AOT, put a source-generated context in its resolver chain.
+- **Options:** `XmlOptions.SerializerOptions`, configured with `ConfigureHttpXmlOptions` (or `AddXmlNextFormatters(o => ...)`), for every part. For Native AOT, put a source-generated context in its resolver chain.
 - **Compared with ASP.NET Core's `AddXmlSerializerFormatters`:** no System.Xml, streaming both ways (System.Xml's formatters buffer the body), AOT through source generation, and the same attributes on the models.
 
-## SOAP over HTTP (System.Text.Xml.Soap.Http)
+## SOAP over HTTP (XmlNext.Text.Xml.Soap.Http)
 
 `SoapClient` (net10.0, net11.0) calls a service contract's operations with an `HttpClient`, as WCF's `ClientBase<T>` does over `BasicHttpBinding` / `WSHttpBinding`:
 
@@ -981,11 +981,11 @@ catch (SoapFaultException<OutOfStock> fault) { Console.WriteLine(fault.Detail.Av
 - **Header blocks:** `Options.Headers` go on every request (after the WS-Addressing blocks, before a message contract's own headers). `OnRequest` can change a request's blocks and its `HttpRequestMessage` (per-request WS-Security tokens, logging, HTTP headers); `OnResponse` sees the reply's blocks and the HTTP response, and is called for faults before the exception is thrown.
 - **MTOM:** `Options.UseMtom = true` sends requests as MTOM packages (`multipart/related`, XOP): `byte[]` and `Memory<byte>` values of at least `MtomThreshold` bytes (1024, as WCF) travel as raw MIME parts instead of base64; MTOM replies are read whatever the setting. MTOM requests cannot be signed (`Signature`). `SoapMtom.CreateAsync` / `ReadAsync` do the same with the envelope API.
 - **Message inspectors:** `Options.InspectMessage` gets every whole envelope (a `SoapMessageInspection`: direction, operation, version, `IsFault`, the UTF-8 `Envelope`, and `Properties` shared by a request and its reply), the counterpart of WCF's `IClientMessageInspector`. It may log the message or replace it (`inspection.Envelope = ...`). Requests are inspected after they are written and before they are signed; replies after their signature is checked and before they are read. With an inspector, messages are buffered instead of streamed.
-- **As System.Text.Xml.Http:** `HttpClient.Timeout` covers the reply body, and replies over `MaxResponseContentBufferSize` are rejected.
+- **As XmlNext.Text.Xml.Http:** `HttpClient.Timeout` covers the reply body, and replies over `MaxResponseContentBufferSize` are rejected.
 - **The SOAP library underneath** gained the operation methods over streams with header blocks: `SerializeRequestAsync`, `DeserializeRequestAsync`, `SerializeReplyAsync` and `DeserializeReplyAsync` (header blocks that are not members of the message are added to the given collection). Replies of operations with declared faults throw `SoapFaultException<TDetail>` from every `DeserializeReply` overload.
 - **Generated clients:** dotnet-xmlgen writes a client class per WSDL service contract (see "Generated clients" under dotnet-xmlgen).
 
-## SOAP services on ASP.NET Core (System.Text.Xml.Soap.AspNetCore)
+## SOAP services on ASP.NET Core (XmlNext.Text.Xml.Soap.AspNetCore)
 
 `MapSoapService` (net10.0, net11.0) runs an implementation of a service contract, as CoreWCF's `BasicHttpBinding` / `WSHttpBinding` endpoints do (without message security):
 
@@ -999,7 +999,7 @@ app.MapSoapService<IShop>("/shop.svc", ShopXmlContext.Default.IShop, o =>
 ```
 
 - **Requests:** POST; SOAP 1.1 (`text/xml`, the `SOAPAction` header) or SOAP 1.2 (`application/soap+xml`, its `action` parameter). The operation is the one of the HTTP action (a `wsa:Action` header alone is not used); another content type gets 415. Replies use the request's version.
-- **Running the operation:** the `TContract` service from the container (scoped, transient or singleton). Its methods are called through reflection (task-based ones awaited, `ref` / `out` values written back), unless it implements `ISoapService` (System.Text.Xml.Soap): then the endpoint calls `InvokeAsync(operation, parameters)`, with no reflection. For trimmed and Native AOT applications, use `MapSoapService(pattern, contract, context => service)` with an `ISoapService`.
+- **Running the operation:** the `TContract` service from the container (scoped, transient or singleton). Its methods are called through reflection (task-based ones awaited, `ref` / `out` values written back), unless it implements `ISoapService` (XmlNext.Text.Xml.Soap): then the endpoint calls `InvokeAsync(operation, parameters)`, with no reflection. For trimmed and Native AOT applications, use `MapSoapService(pattern, contract, context => service)` with an `ISoapService`.
 - **Faults:** a `SoapFaultException` is sent as its fault; a `SoapFaultException<TDetail>` gets its detail added (and the declared fault's action with WS-Addressing). Any other exception is logged and becomes a receiver fault saying the server could not process the request (`IncludeExceptionDetailInFaults` sends its message). An unknown action (unless an operation has `Action = "*"`) and an unreadable request are sender faults; an unknown `mustUnderstand` header is a MustUnderstand fault. HTTP status: 500 for SOAP 1.1; for SOAP 1.2, 400 for sender faults and 500 otherwise. One-way operations answer 202 once the operation has run (WCF answers before), and a failure is a fault.
 - **WS-Addressing:** when the request has addressing headers, the reply (or fault) gets `RelatesTo` and the reply action, as WCF does.
 - **WS-Security:** `Security` (`WsSecurityValidationOptions`: timestamp and token age, what is required) and `ValidateUsernameToken` (your password check; false gives `wsse:FailedAuthentication`) check the `wsse:Security` header before the operation runs.
@@ -1012,7 +1012,7 @@ app.MapSoapService<IShop>("/shop.svc", ShopXmlContext.Default.IShop, o =>
 
 ### WSDL from a service contract
 
-`SoapWsdlExporter` (System.Text.Xml.Soap) describes a contract as WSDL 1.1 in one document; the endpoint's `?wsdl` uses it, and it works without ASP.NET Core:
+`SoapWsdlExporter` (XmlNext.Text.Xml.Soap) describes a contract as WSDL 1.1 in one document; the endpoint's `?wsdl` uses it, and it works without ASP.NET Core:
 
 ```csharp
 System.Xml.XmlDocument wsdl = SoapWsdlExporter.GetWsdl(ShopXmlContext.Default.IShop, new SoapWsdlExportOptions { Address = "https://shop.example/shop.svc" });
@@ -1025,7 +1025,7 @@ System.Xml.XmlDocument wsdl = SoapWsdlExporter.GetWsdl(ShopXmlContext.Default.IS
 
 ## Generating models from XML Schema and WSDL (dotnet-xmlgen)
 
-`dotnet-xmlgen` generates System.Text.Xml models (C#) from XML Schema and WSDL 1.1, like xsd.exe and dotnet-svcutil do for System.Xml and WCF, and exports XML Schema from model types (see below):
+`dotnet-xmlgen` generates XmlNext.Text.Xml models (C#) from XML Schema and WSDL 1.1, like xsd.exe and dotnet-svcutil do for System.Xml and WCF, and exports XML Schema from model types (see below):
 
 ```
 dotnet tool install -g XmlNext.dotnet-xmlgen
@@ -1033,11 +1033,11 @@ dotnet xmlgen orders.xsd -o Models/Orders.cs -n Contoso.Orders
 dotnet xmlgen https://example.com/orders?wsdl -o Services/Orders.cs -n Contoso.Services
 ```
 
-Or at build time, with the `XmlNext.Build` package (the generated files go to `obj/` and are compiled with the project; see `samples/System.Text.Xml.CodeGenSample`):
+Or at build time, with the `XmlNext.Text.Xml.Build` package (the generated files go to `obj/` and are compiled with the project; see `samples/XmlNext.Text.Xml.CodeGenSample`):
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="XmlNext.Build" Version="0.1.0-preview" PrivateAssets="all" />
+  <PackageReference Include="XmlNext.Text.Xml.Build" Version="0.1.0-preview" PrivateAssets="all" />
   <XmlSchema Include="Schemas\orders.xsd" Namespace="Contoso.Orders" />
   <XmlSchema Include="Services\orders.wsdl" Namespace="Contoso.Services" />
 </ItemGroup>
@@ -1047,19 +1047,19 @@ The metadata (`Namespace`, `ContextName`, `GenerateContext`, `Internal`, `Intege
 
 The generated code:
 
-- **Classes and enums** with System.Text.Xml's attributes (the XML names stay in the attributes, the C# names are PascalCase), `partial` so they can be extended, with the schema's documentation as `///` comments:
+- **Classes and enums** with XmlNext.Text.Xml's attributes (the XML names stay in the attributes, the C# names are PascalCase), `partial` so they can be extended, with the schema's documentation as `///` comments:
   - optional elements and attributes are nullable (`int?`, `string?`), repeated elements `List<T>`, attributes with a default value are initialized to it (`[DefaultValue]`);
   - complex type extension is inheritance (with `[XmlInclude]` on the base class, so `xsi:type` works), simple content an `[XmlText] Value`, string enumerations enums (`[XmlEnum]` when the C# name differs);
   - a choice is one member with an `[XmlElement(name, typeof(T))]` per option (and a choice identifier enum when options have the same type), `xs:any` a `List<XmlElementNode>`, `xs:anyAttribute` a `System.Xml.XmlAttribute[]`;
   - a type used by exactly one global element gets its `[XmlRoot]`; elements in other namespaces or unqualified ones get `Namespace` / `Form`;
   - a reference to the head of a substitution group is a choice of the group's elements (transitively; not abstract ones, and none when the head blocks substitution), typed as the head's type, with a choice identifier when elements share a type.
 - **An `XmlSerializerContext`** listing the root types (and the service contracts), for source generation and Native AOT (`--context Name`, `--no-context`).
-- **From a WSDL:** a message contract per message (`GetOrderRequestMessage`: the body is the schema element, headers are `[SoapHeader]` members; RPC style wraps the parts in the operation's element), a service contract interface per port type (`IOrderService`, with System.Text.Xml.Soap's attributes: actions, reply actions, one-way operations, faults; a synchronous and a task-based method per operation) and the endpoint addresses (`OrderServiceEndpoints`). The generated code needs System.Text.Xml.Soap, not System.ServiceModel.
+- **From a WSDL:** a message contract per message (`GetOrderRequestMessage`: the body is the schema element, headers are `[SoapHeader]` members; RPC style wraps the parts in the operation's element), a service contract interface per port type (`IOrderService`, with XmlNext.Text.Xml.Soap's attributes: actions, reply actions, one-way operations, faults; a synchronous and a task-based method per operation) and the endpoint addresses (`OrderServiceEndpoints`). The generated code needs XmlNext.Text.Xml.Soap, not System.ServiceModel.
 - **Options:** `--integer-type long|decimal|BigInteger|string` (xs:integer), `--date-type DateOnly|DateTime` (xs:date), `--date-time-type DateTime|DateTimeOffset` (xs:dateTime), `--internal`, `--wcf` and `--data-contract` (below).
 - **Collections, namespaces and existing types** (dotnet-svcutil's `-ct`, `-n` and `-r`):
   - `--collection-type List|Array|Collection|ObservableCollection` sets the type of repeated elements (default `List<T>`; with `--wcf`, choices with an identifier stay arrays unless it is set).
   - `--namespace-map urn:orders=Shop.Orders` (repeatable; `*=Shop.Other` for every other XML namespace, `=Shop.Plain` for none) puts the types of an XML namespace in a C# namespace of their own; the rest, service contracts, clients and the context stay in `--namespace`. Type names stay unique across namespaces, and every file imports every generated namespace. One file holds a block per namespace; with one file per type each file has its type's namespace. Updates keep types where they are: a new type of a newly mapped namespace gets a new block, but types generated before do not move (regenerate with `--overwrite` to move them).
-  - `--reference Shared.Models.dll` (repeatable) uses the classes and enums of an assembly that carry `[XmlType(name, Namespace = ...)]` (System.Text.Xml's or System.Xml's attributes) instead of generating the schema types of that name and namespace; the generated code refers to them by their full names. The assembly is read as metadata (the assemblies next to it are its dependencies); it is not loaded. Not used with `--data-contract`. A generated class that derives from a referenced one gets a warning: the referenced base needs `[XmlInclude]` for `xsi:type`.
+  - `--reference Shared.Models.dll` (repeatable) uses the classes and enums of an assembly that carry `[XmlType(name, Namespace = ...)]` (XmlNext.Text.Xml's or System.Xml's attributes) instead of generating the schema types of that name and namespace; the generated code refers to them by their full names. The assembly is read as metadata (the assemblies next to it are its dependencies); it is not loaded. Not used with `--data-contract`. A generated class that derives from a referenced one gets a warning: the referenced base needs `[XmlInclude]` for `xsi:type`.
   - In settings files: `"collectionType": "Array"`, `"namespaceMappings": { "urn:orders": "Shop.Orders" }`, `"references": ["lib/Shared.Models.dll"]` (relative to the file). MSBuild: `CollectionType` metadata; namespace mappings and references through a settings file as the `XmlSchema` item.
 - **`--wcf`:** code that also works with WCF and System.Xml's `XmlSerializer`, like dotnet-svcutil's output, so models can be shared with WCF code during a migration. It uses System.Xml.Serialization attributes on the types, and System.ServiceModel's `[ServiceContract]`, `[OperationContract]`, `[MessageContract]`, `[FaultContract]` and `[XmlSerializerFormat]` on the contracts. WCF does not allow message contracts in RPC style, so RPC operations take the parts as parameters, as dotnet-svcutil writes them (`int Add(int x, int y)`, with `[MessageParameter]` where a name differs). The shapes are ones XmlSerializer supports:
   - optional value types are a value plus an `XSpecified` member;
@@ -1068,8 +1068,8 @@ The generated code:
   - `xs:any` is a `System.Xml.XmlElement[]`;
   - `xs:integer` has no `DataType` (BigInteger is not available).
 
-  System.Text.Xml reads the same attributes and shapes (and the source generator generates them), so both serializers produce the same XML. The contracts need the System.ServiceModel.Primitives package.
-- **`--data-contract`:** `[DataContract]` / `[DataMember]` types, as dotnet-svcutil generates them by default, when the schemas are data contracts (schemas DataContractSerializer exported, or written to its rules). The schemas are mapped by .NET's own `XsdDataContractImporter`, so what is a data contract and what it becomes are WCF's decisions; dotnet-xmlgen writes the result in its style: auto-properties, nullable reference types, explicit names (`[DataMember(Name = "Id")]`, `[DataContract(Name, Namespace)]`, `[EnumMember(Value)]`), so renames in the code keep the mapping. Collections are `List<T>` and `Dictionary<TKey, TValue>` where the schema uses the default names, else `[CollectionDataContract]` classes that derive from them; derived types are `[KnownType]`s of their base. `ExtensionData` (`IExtensibleDataObject`) is left out. The types work with System.Text.Xml (DataContractSerializer's rules, from the attributes) and with DataContractSerializer itself. Schemas that are not data contracts (attributes, choices, ...), or whose data contracts System.Text.Xml cannot read (`ISerializable`, `IXmlSerializable`), give the usual types, with a warning. Settings files: `"dataContract": true`; MSBuild: `DataContract="true"`. From WSDL, the service contracts use DataContractSerializer's rules too (`[SoapDataContractFormat]`, or no `[XmlSerializerFormat]` with `--wcf`), and WCF's wrapped operations take parameters, as dotnet-svcutil generates them: an `Add` element of `a` and `b` and an `AddResponse` of `AddResult` give `int Add(int a, int b)`. Other operations (headers, bare or RPC messages, wrappers outside the contract's namespace) keep message contracts. Dictionaries need dotnet-xmlgen on .NET 11 (the tool and the MSBuild package use it when it is installed): .NET 10's importer rejects dictionary schemas, and the schemas then fall back, with a warning.
+  XmlNext.Text.Xml reads the same attributes and shapes (and the source generator generates them), so both serializers produce the same XML. The contracts need the System.ServiceModel.Primitives package.
+- **`--data-contract`:** `[DataContract]` / `[DataMember]` types, as dotnet-svcutil generates them by default, when the schemas are data contracts (schemas DataContractSerializer exported, or written to its rules). The schemas are mapped by .NET's own `XsdDataContractImporter`, so what is a data contract and what it becomes are WCF's decisions; dotnet-xmlgen writes the result in its style: auto-properties, nullable reference types, explicit names (`[DataMember(Name = "Id")]`, `[DataContract(Name, Namespace)]`, `[EnumMember(Value)]`), so renames in the code keep the mapping. Collections are `List<T>` and `Dictionary<TKey, TValue>` where the schema uses the default names, else `[CollectionDataContract]` classes that derive from them; derived types are `[KnownType]`s of their base. `ExtensionData` (`IExtensibleDataObject`) is left out. The types work with XmlNext.Text.Xml (DataContractSerializer's rules, from the attributes) and with DataContractSerializer itself. Schemas that are not data contracts (attributes, choices, ...), or whose data contracts XmlNext.Text.Xml cannot read (`ISerializable`, `IXmlSerializable`), give the usual types, with a warning. Settings files: `"dataContract": true`; MSBuild: `DataContract="true"`. From WSDL, the service contracts use DataContractSerializer's rules too (`[SoapDataContractFormat]`, or no `[XmlSerializerFormat]` with `--wcf`), and WCF's wrapped operations take parameters, as dotnet-svcutil generates them: an `Add` element of `a` and `b` and an `AddResponse` of `AddResult` give `int Add(int a, int b)`. Other operations (headers, bare or RPC messages, wrappers outside the contract's namespace) keep message contracts. Dictionaries need dotnet-xmlgen on .NET 11 (the tool and the MSBuild package use it when it is installed): .NET 10's importer rejects dictionary schemas, and the schemas then fall back, with a warning.
 - **Approximations** are reported as warnings: sequences inside choices, repeated sequences of several elements (one list per element), SOAP encoding.
 
 ### Generated clients
@@ -1089,7 +1089,7 @@ var client = new OrderServiceClient(httpClient, options);
 - **Defaults from the WSDL:** `DefaultEndpoint` (the address of a port that uses the binding), and `CreateDefaultOptions()` with that address, the binding's SOAP version (1.2 for a SOAP 1.2 binding) and WS-Addressing 1.0 when the binding uses it (`wsaw:UsingAddressing`, or WCF's policy assertion). Options passed to the constructor replace them; without an `Endpoint` the requests go to the `HttpClient`'s base address.
 - **Methods:** each task-based operation is a public method with a `CancellationToken`. The contract's synchronous methods are implemented explicitly, over the task-based call (they block the calling thread). An operation without a task-based method (WCF RPC operations with `out` parameters) is a public synchronous method.
 - **Always regenerated:** the client follows the contract as the code has it (renamed methods and message types included), so it is not updated in place like the models; add members in another `partial` declaration. With one file per type it has its own file.
-- **Needs** the System.Text.Xml.Soap.Http package and the context (none is written with `--no-context`). `--no-clients` (settings `"generateClients": false`, MSBuild `GenerateClients="false"`) leaves them out.
+- **Needs** the XmlNext.Text.Xml.Soap.Http package and the context (none is written with `--no-context`). `--no-clients` (settings `"generateClients": false`, MSBuild `GenerateClients="false"`) leaves them out.
 
 ### Generated service bases
 
@@ -1110,7 +1110,7 @@ app.MapOrderService<Orders>("/orders.svc");                         // POST: the
 
 - **Methods:** each task-based operation is an abstract method with a `CancellationToken` (cancelled when the request is aborted); the contract's methods are implemented over it (the synchronous ones block). An operation without a task-based method (WCF RPC operations with `out` parameters) is an abstract synchronous method.
 - **No reflection:** the base implements `ISoapService`, so the endpoint calls the operations directly (trimming and Native AOT); `MapOrderService` uses the context's contract and the `MapSoapService` overload for an `ISoapService`.
-- **Always regenerated**, like clients. Off by default: the code then needs the System.Text.Xml.Soap.AspNetCore package (ASP.NET Core).
+- **Always regenerated**, like clients. Off by default: the code then needs the XmlNext.Text.Xml.Soap.AspNetCore package (ASP.NET Core).
 
 ### Settings files
 
@@ -1203,11 +1203,11 @@ dotnet xmlgen schemas -o Models.cs
 - **Types:** inferred from the values, then widened to what models usually need (`xs:unsignedByte` for "42" becomes `xs:int`; `xs:unsignedInt` and `xs:long` become `xs:long`, `xs:unsignedLong` `xs:integer`, `xs:float` `xs:double`). `--exact-types` keeps the narrow ones, `--strings` gives `xs:string` everywhere.
 - **Occurrence:** an element or attribute missing from a sample is optional, a repeated element unbounded; `--relaxed` makes every element and attribute optional.
 - **Check the result:** a sample shows only what it has. A field that held only `0` and `1` may be inferred as `xs:boolean`, and a value that was always a number as one. More, and more varied, samples give better schemas.
-- Samples are read without DTD processing or external resources. In code: `XmlSchemaInferrer.Infer(paths, new XmlSchemaInferrerOptions { ... })` (System.Text.Xml.Tools).
+- Samples are read without DTD processing or external resources. In code: `XmlSchemaInferrer.Infer(paths, new XmlSchemaInferrerOptions { ... })` (XmlNext.Text.Xml.Tools).
 
 ### XML Schema from model types (export)
 
-`XmlSchemaExporter` (namespace `System.Text.Xml.Schema`, like System.Text.Json's `JsonSchemaExporter`) describes what System.Text.Xml reads and writes for a set of types, as XML Schema (one schema per namespace). It works from the configured contracts, so options, contract modifiers and source-generated contexts are reflected:
+`XmlSchemaExporter` (namespace `XmlNext.Text.Xml.Schema`, like System.Text.Json's `JsonSchemaExporter`) describes what XmlNext.Text.Xml reads and writes for a set of types, as XML Schema (one schema per namespace). It works from the configured contracts, so options, contract modifiers and source-generated contexts are reflected:
 
 ```csharp
 XmlSchemaSet schemas = XmlSchemaExporter.GetXmlSchemas(new XmlSerializerOptions(), typeof(Order));
@@ -1259,21 +1259,21 @@ Override `SupportsSimpleContent`, `ReadFromString` and `WriteToString` to allow 
 
 ## Packages and CI
 
-The packages are published on nuget.org as `XmlNext.*` (nuget.org reserves `System.*` for Microsoft); the assemblies and namespaces are `System.Text.Xml.*`.
+The packages are published on nuget.org under their assembly names, `XmlNext.Text.Xml.*`, and the tool as `XmlNext.dotnet-xmlgen`.
 
 | Package | Contents |
 | --- | --- |
-| `XmlNext` | System.Text.Xml: the reader, writer, DOM, XPath and serializer (netstandard2.0, net10.0, net11.0), with the source generator (`analyzers/dotnet/cs`) and the trimming/AOT build settings. |
-| `XmlNext.Soap` | SOAP envelopes, message and service contracts, WS-Addressing and WS-Security. |
-| `XmlNext.Security` | XML canonicalization (Canonical XML 1.0 and 1.1, Exclusive C14N) and XML signatures (XML-DSig). |
-| `XmlNext.Xsl` | XSLT 1.0, 2.0 and 3.0 transformations of the DOMs. |
-| `XmlNext.Http` | `HttpClient` / `HttpContent` extensions and `XmlContent` (net10.0, net11.0). |
-| `XmlNext.Soap.Http` | `SoapClient`: SOAP 1.1 and 1.2 over `HttpClient` (net10.0, net11.0). |
-| `XmlNext.AspNetCore` | Minimal API results and `XmlBody<T>`, request/response extensions, MVC formatters (net10.0, net11.0). |
-| `XmlNext.Soap.AspNetCore` | `MapSoapService`: SOAP services on ASP.NET Core (net10.0, net11.0). |
-| `XmlNext.Tools` | The code generation engine (`XmlCodeGenerator`, `XmlCodeGenerationSettings`, `XmlSchemaInferrer`), for using it from code. |
+| `XmlNext.Text.Xml` | The reader, writer, DOM, XPath and serializer (netstandard2.0, net10.0, net11.0), with the source generator (`analyzers/dotnet/cs`) and the trimming/AOT build settings. |
+| `XmlNext.Text.Xml.Soap` | SOAP envelopes, message and service contracts, WS-Addressing and WS-Security. |
+| `XmlNext.Text.Xml.Security` | XML canonicalization (Canonical XML 1.0 and 1.1, Exclusive C14N) and XML signatures (XML-DSig). |
+| `XmlNext.Text.Xml.Xsl` | XSLT 1.0, 2.0 and 3.0 transformations of the DOMs. |
+| `XmlNext.Text.Xml.Http` | `HttpClient` / `HttpContent` extensions and `XmlContent` (net10.0, net11.0). |
+| `XmlNext.Text.Xml.Soap.Http` | `SoapClient`: SOAP 1.1 and 1.2 over `HttpClient` (net10.0, net11.0). |
+| `XmlNext.Text.Xml.AspNetCore` | Minimal API results and `XmlBody<T>`, request/response extensions, MVC formatters (net10.0, net11.0). |
+| `XmlNext.Text.Xml.Soap.AspNetCore` | `MapSoapService`: SOAP services on ASP.NET Core (net10.0, net11.0). |
+| `XmlNext.Text.Xml.Tools` | The code generation engine (`XmlCodeGenerator`, `XmlCodeGenerationSettings`, `XmlSchemaInferrer`), for using it from code. |
 | `XmlNext.dotnet-xmlgen` | The command-line tool (`dotnet tool install XmlNext.dotnet-xmlgen`; the command is `dotnet xmlgen`). |
-| `XmlNext.Build` | Build-time generation from `<XmlSchema>` items (a development dependency that carries the tool). |
+| `XmlNext.Text.Xml.Build` | Build-time generation from `<XmlSchema>` items (a development dependency that carries the tool). |
 
 Building the packages locally needs PowerShell 7 (`pwsh`):
 
@@ -1288,19 +1288,19 @@ pwsh ./build/smoke-test.ps1                 # a new project consumes the package
   - **Build and test:** on Windows and Linux, for every push to `main` and every pull request; the test results are uploaded as artifacts.
   - **Pack:** packs `0.1.0-ci.<run number>`, runs the smoke test, and uploads the packages as the `packages` artifact.
   - **Publish:** a tag `v1.2.3` (or `v1.2.3-preview.1`) packs that version, pushes the packages and symbols to nuget.org, and creates a GitHub release with them attached (a pre-release for versions with a suffix).
-- **Setting up a release:** create the repository secret `NUGET_API_KEY` (a nuget.org API key scoped to push `XmlNext*`), and optionally an environment named `nuget` with a required reviewer. Then `git tag v0.1.0` and `git push origin v0.1.0`.
+- **Setting up a release:** create the repository secret `NUGET_API_KEY` (a nuget.org API key scoped to push `XmlNext.*`), and optionally an environment named `nuget` with a required reviewer. Then `git tag v0.1.0` and `git push origin v0.1.0`.
 
 ## Benchmarks
 
-`benchmarks/System.Text.Xml.Benchmarks` compares serialization, deserialization (including the UTF-16 transcoding cost), the reader and the DOMs with System.Xml using BenchmarkDotNet:
+`benchmarks/XmlNext.Text.Xml.Benchmarks` compares serialization, deserialization (including the UTF-16 transcoding cost), the reader and the DOMs with System.Xml using BenchmarkDotNet:
 
 ```
-dotnet run -c Release -f net10.0 --project benchmarks/System.Text.Xml.Benchmarks -- --filter *   # or -f net11.0
+dotnet run -c Release -f net10.0 --project benchmarks/XmlNext.Text.Xml.Benchmarks -- --filter *   # or -f net11.0
 ```
 
 ## Startup: publish with ReadyToRun
 
-`System.Xml.dll` is part of the shared framework, so it is already precompiled (ReadyToRun). System.Text.Xml is compiled by the JIT the first time it is used, which accounts for about 60% of its cold-start cost. Publishing the application with ReadyToRun precompiles System.Text.Xml as well:
+`System.Xml.dll` is part of the shared framework, so it is already precompiled (ReadyToRun). XmlNext.Text.Xml is compiled by the JIT the first time it is used, which accounts for about 60% of its cold-start cost. Publishing the application with ReadyToRun precompiles XmlNext.Text.Xml as well:
 
 ```xml
 <PropertyGroup>
@@ -1309,16 +1309,16 @@ dotnet run -c Release -f net10.0 --project benchmarks/System.Text.Xml.Benchmarks
 </PropertyGroup>
 ```
 
-**First serialization in a new process** (contract creation plus one 10-line Order, median of 20 processes, measured with `benchmarks/System.Text.Xml.StartupProbe`):
+**First serialization in a new process** (contract creation plus one 10-line Order, median of 20 processes, measured with `benchmarks/XmlNext.Text.Xml.StartupProbe`):
 
-| Build | System.Xml `XmlSerializer` | System.Text.Xml, reflection | System.Text.Xml, source-generated |
+| Build | System.Xml `XmlSerializer` | XmlNext.Text.Xml, reflection | XmlNext.Text.Xml, source-generated |
 |---|---|---|---|
 | JIT | 22.1 ms | 32.9 ms | 21.8 ms |
 | ReadyToRun | 22.2 ms | 19.0 ms | **8.5 ms** |
 
 - **For the fastest startup,** use a source-generated `XmlSerializerContext` and publish with ReadyToRun. Native AOT (`PublishAot`) precompiles everything as well.
 - **Why the package does not ship ReadyToRun code:** that code is specific to one platform (for example x64 or Arm64). Precompiling at publish time covers whichever platform the application targets.
-- **The probe:** `benchmarks/System.Text.Xml.StartupProbe/run-startup-probe.ps1` publishes the probe with and without ReadyToRun, measures each scenario in fresh processes, and lists the methods the JIT compiles.
+- **The probe:** `benchmarks/XmlNext.Text.Xml.StartupProbe/run-startup-probe.ps1` publishes the probe with and without ReadyToRun, measures each scenario in fresh processes, and lists the methods the JIT compiles.
   - BenchmarkDotNet's `StartupBenchmarks` reports a lower time for System.Xml (about 16 ms), because it runs inside BenchmarkDotNet's own process.
 
 ## Status

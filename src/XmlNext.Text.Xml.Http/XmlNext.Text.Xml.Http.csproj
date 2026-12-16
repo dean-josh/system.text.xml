@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    HttpClient and HttpContent extensions for XML, the counterpart of System.Net.Http.Json:
+    XmlContent, GetFromXmlAsync, PostAsXmlAsync, ReadFromXmlAsync and the async enumerable variants.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>XmlNext.Text.Xml.Http</AssemblyName>
+    <PackageId>$(XmlPackageIdBase).Http</PackageId>
+    <PackageTags>xml;http;httpclient;serialization</PackageTags>
+    <RootNamespace>System.Net.Http.Xml</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>HttpClient and HttpContent extensions for XML with XmlNext.Text.Xml: XmlContent, GetFromXmlAsync, PostAsXmlAsync, ReadFromXmlAsync (the counterpart of System.Net.Http.Json).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XmlNext.Text.Xml\XmlNext.Text.Xml.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="XmlNext.Text.Xml.Http.Tests" />
+    <!-- The SOAP client shares the body handling (charset, size limit, timeout). -->
+    <InternalsVisibleTo Include="XmlNext.Text.Xml.Soap.Http" />
+    <InternalsVisibleTo Include="XmlNext.Text.Xml.AspNetCore" />
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,6 @@
 # Compatibility review: System.Xml.Serialization and WCF contracts (2026-10-11)
 
-How far an application can move from `System.Xml.Serialization.XmlSerializer` and WCF (ServiceModel) to System.Text.Xml
+How far an application can move from `System.Xml.Serialization.XmlSerializer` and WCF (ServiceModel) to XmlNext.Text.Xml
 without changing its models, contracts or wire format. This is a code review: claims about the originals are marked
 **H** (high confidence) or **M** (to be confirmed by the differential tests proposed at the end).
 
@@ -23,7 +23,7 @@ The source generator and reflection paths agree on everything below, except wher
 
 ### 2.1 Gaps that lose data or break round-trips (P1)
 
-| # | Item | XmlSerializer | System.Text.Xml | Fix |
+| # | Item | XmlSerializer | XmlNext.Text.Xml | Fix |
 |---|---|---|---|---|
 | X1 | Public fields | Always serialized (H) | Only with `IncludeFields` (`DefaultXmlTypeInfoResolver.cs` field loop) | Include public fields on System.Xml models (and with `[XmlElement]` etc. on the field) |
 | X2 | Get-only / private-setter properties (not collections) | Ignored (H) | Written | Skip them on System.Xml models |
@@ -40,7 +40,7 @@ Every non-SOAP attribute is translated (`XmlRoot`, `XmlType`, `XmlElement` incl.
 
 These follow from the STJ-style defaults chosen in step 1 (documented in COMPARISON.md); on System.Xml models some of them should switch (see decision D1).
 
-| # | Item | XmlSerializer (H) | System.Text.Xml |
+| # | Item | XmlSerializer (H) | XmlNext.Text.Xml |
 |---|---|---|---|
 | X7 | XML declaration | Written (`utf-8` streams, `utf-16` strings) | Off |
 | X8 | Indentation | On, 2 spaces | Off |
@@ -61,7 +61,7 @@ Undefined enum values (XmlSerializer throws, we write the number); flags enum 0 
 
 ### 3.1 Service contracts
 
-| # | Item | WCF (H) | System.Text.Xml | Verdict |
+| # | Item | WCF (H) | XmlNext.Text.Xml | Verdict |
 |---|---|---|---|---|
 | W1 | Contract name / namespace, operation name, `Action` / `ReplyAction` defaults, inherited contracts, `IsOneWay`, `Async` / `Begin` stripping, `[XmlSerializerFormat]` operation over contract | | | Same |
 | W2 | `ReplyAction = "*"` (every dotnet-svcutil ASMX contract) | No reply action | Kept as `"*"` (as `ContractDescription`); `CreateReply(op)` writes no Action | Done (B) |
@@ -76,7 +76,7 @@ Undefined enum values (XmlSerializer throws, we write the number); flags enum 0 
 
 Same: wrapper name/namespace defaults, part and header names and namespaces, `IsWrapped=false`, `Order` then name, duplicate header or part names rejected (WCF throws `InvalidMessageContractException`; the documentation's "base-most member wins" was wrong, found by the differential tests), unmarked members excluded, `[MessageHeaderArray]`, `mustUnderstand` / `actor` / `relay`, complex headers, array part as a container with item-type children, unknown parts and headers ignored, wrong wrapper rejected.
 
-| # | Item | WCF | System.Text.Xml | Fix |
+| # | Item | WCF | XmlNext.Text.Xml | Fix |
 |---|---|---|---|---|
 | W9 | `[XmlElement]` / `[XmlArray]` / `[XmlArrayItem]` / `DataType` / `Form` / `IsNullable` on parts and headers (dotnet-svcutil emits them, e.g. `XmlElement(Form=Unqualified)`, `XmlElement("Item")` for inline arrays) | Honored (H) | Ignored: parts use the type's contract and the member name | Done (B): parts are written and read through the member's own mapping (`XmlMemberElementMapping`), the part's name and namespace as defaults; differential tests with svcutil shapes. Headers too: `DataType`, `IsNullable` and `Nullable<T>` (`xsi:nil`) as WCF; a header whose `[XmlElement]`/`[XmlArray]` names it differently is rejected, as WCF does. A part's `[XmlElement]` name wins over `MessageBodyMember.Name` (confirmed) |
 | W10 | Public fields as parts / headers | Yes | Fixed in 3b | Same |
@@ -96,7 +96,7 @@ dotnet-svcutil generates message contracts only with `--messageContract`, for he
 <OpResponse xmlns="{contract ns}"><OpResult>…</OpResult><outParam>…</outParam></OpResponse>
 ```
 
-with `[MessageParameter(Name)]`, `[return: MessageParameter]`, `ref` (both messages) and `out` (reply only), and the parameters' `[XmlElement]` attributes. System.Text.Xml cannot write or read these messages today. Proposed API:
+with `[MessageParameter(Name)]`, `[return: MessageParameter]`, `ref` (both messages) and `out` (reply only), and the parameters' `[XmlElement]` attributes. XmlNext.Text.Xml cannot write or read these messages today. Proposed API:
 
 ```csharp
 SoapOperation op = context.IService.FindOperation("GetData")!;
@@ -110,7 +110,7 @@ Implementation: one synthetic wrapped message contract per message (a property p
 
 ### 3.4 DataContractSerializer (P1 decision)
 
-Without `[XmlSerializerFormat]`, WCF uses the DataContractSerializer: types in `http://schemas.datacontract.org/2004/07/{CLR namespace}`, members alphabetical then `Order`, null written as `i:nil`, `[DataContract]` / `[DataMember]` / `[CollectionDataContract]`. dotnet-svcutil also generates `[DataContract]` "RequestBody" classes for ASMX services. System.Text.Xml always applies XmlSerializer rules, so such contracts produce a different wire format (and `[DataContract]` body classes serialize empty).
+Without `[XmlSerializerFormat]`, WCF uses the DataContractSerializer: types in `http://schemas.datacontract.org/2004/07/{CLR namespace}`, members alphabetical then `Order`, null written as `i:nil`, `[DataContract]` / `[DataMember]` / `[CollectionDataContract]`. dotnet-svcutil also generates `[DataContract]` "RequestBody" classes for ASMX services. XmlNext.Text.Xml always applies XmlSerializer rules, so such contracts produce a different wire format (and `[DataContract]` body classes serialize empty).
 
 ### 3.5 Faults, versions, addressing
 
@@ -152,7 +152,7 @@ The review relies on knowledge of the originals; the differences marked M, and e
 
 ### Findings of the first differential run (2026-10-11)
 
-* WCF (`TypedMessageConverter`, XmlSerializer format, SOAP 1.1) and System.Text.Xml wrote the same headers and bodies for every message contract compared: wrapped and unwrapped bodies, part order, null parts omitted, header arrays, `mustUnderstand`, dates.
+* WCF (`TypedMessageConverter`, XmlSerializer format, SOAP 1.1) and XmlNext.Text.Xml wrote the same headers and bodies for every message contract compared: wrapped and unwrapped bodies, part order, null parts omitted, header arrays, `mustUnderstand`, dates.
 * The only difference was WCF's internal `Action` header in the `http://schemas.microsoft.com/ws/2005/05/addressing/none` namespace, which WCF's HTTP transport removes before sending (the action travels as the `SOAPAction` HTTP header without WS-Addressing); the tests now remove it too.
-* WCF rejects a header (or part) name declared by both a base and a derived message contract; System.Text.Xml now does the same.
+* WCF rejects a header (or part) name declared by both a base and a derived message contract; XmlNext.Text.Xml now does the same.
 

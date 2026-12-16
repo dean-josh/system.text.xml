@@ -1,0 +1,50 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/XmlNext.Text.Xml/XmlNext.Text.Xml.csproj" />
+    <Project Path="src/XmlNext.Text.Xml.SourceGeneration/XmlNext.Text.Xml.SourceGeneration.csproj" />
+    <Project Path="src/XmlNext.Text.Xml.Soap/XmlNext.Text.Xml.Soap.csproj" />
+    <Project Path="src/XmlNext.Text.Xml.Security/XmlNext.Text.Xml.Security.csproj" />
+    <Project Path="src/XmlNext.Text.Xml.Xsl/XmlNext.Text.Xml.Xsl.csproj" />
+    <Project Path="src/XmlNext.Text.Xml.Http/XmlNext.Text.Xml.Http.csproj" />
+    <Project Path="src/XmlNext.Text.Xml.Soap.Http/XmlNext.Text.Xml.Soap.Http.csproj" />
+    <Project Path="src/XmlNext.Text.Xml.AspNetCore/XmlNext.Text.Xml.AspNetCore.csproj" />
+    <Project Path="src/XmlNext.Text.Xml.Soap.AspNetCore/XmlNext.Text.Xml.Soap.AspNetCore.csproj" />
+    <Project Path="src/XmlNext.Text.Xml.Tools/XmlNext.Text.Xml.Tools.csproj" />
+    <Project Path="src/dotnet-xmlgen/dotnet-xmlgen.csproj" />
+    <Project Path="src/XmlNext.Text.Xml.Build/XmlNext.Text.Xml.Build.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/XmlNext.Text.Xml.Tests/XmlNext.Text.Xml.Tests.csproj" />
+    <Project Path="tests/XmlNext.Text.Xml.Soap.Tests/XmlNext.Text.Xml.Soap.Tests.csproj" />
+    <Project Path="tests/XmlNext.Text.Xml.Security.Tests/XmlNext.Text.Xml.Security.Tests.csproj" />
+    <Project Path="tests/XmlNext.Text.Xml.Xsl.Tests/XmlNext.Text.Xml.Xsl.Tests.csproj" />
+    <Project Path="tests/XmlNext.Text.Xml.Http.Tests/XmlNext.Text.Xml.Http.Tests.csproj" />
+    <Project Path="tests/XmlNext.Text.Xml.Soap.Http.Tests/XmlNext.Text.Xml.Soap.Http.Tests.csproj" />
+    <Project Path="tests/XmlNext.Text.Xml.AspNetCore.Tests/XmlNext.Text.Xml.AspNetCore.Tests.csproj" />
+    <Project Path="tests/XmlNext.Text.Xml.Soap.AspNetCore.Tests/XmlNext.Text.Xml.Soap.AspNetCore.Tests.csproj" />
+    <Project Path="tests/XmlNext.Text.Xml.Tools.Tests/XmlNext.Text.Xml.Tools.Tests.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/XmlNext.Text.Xml.Benchmarks/XmlNext.Text.Xml.Benchmarks.csproj" />
+    <Project Path="benchmarks/XmlNext.Text.Xml.StartupProbe/XmlNext.Text.Xml.StartupProbe.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/XmlNext.Text.Xml.Sample/XmlNext.Text.Xml.Sample.csproj" />
+    <Project Path="samples/XmlNext.Text.Xml.AotSample/XmlNext.Text.Xml.AotSample.csproj" />
+    <Project Path="samples/XmlNext.Text.Xml.CodeGenSample/XmlNext.Text.Xml.CodeGenSample.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="src/Directory.Build.props" />
+    <File Path="global.json" />
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="build/pack.ps1" />
+    <File Path="build/smoke-test.ps1" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+    <File Path="docs/DESIGN.md" />
+    <File Path="docs/COMPARISON.md" />
+  </Folder>
+</Solution>

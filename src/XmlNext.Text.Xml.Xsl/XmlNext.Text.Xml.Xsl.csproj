@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    XSLT for XmlNext.Text.Xml documents, native (no System.Xml.Xsl): XSLT 1.0 on XmlNext.Text.Xml's XPath engine.
+    The XSLT 2.0/3.0 layers (on an XPath 2.0+ engine) follow.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>XmlNext.Text.Xml.Xsl</AssemblyName>
+    <PackageId>$(XmlPackageIdBase).Xsl</PackageId>
+    <PackageTags>xml;xslt;xsl;transform</PackageTags>
+    <RootNamespace>XmlNext.Text.Xml.Xsl</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>XSLT 1.0 transformations of XmlNext.Text.Xml documents (read-only XmlDocument and mutable XmlDocumentNode): xml, html and text output, keys, numbering, imports and document() through a resolver you supply.</Description>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XmlNext.Text.Xml\XmlNext.Text.Xml.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="XmlNext.Text.Xml.Xsl.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,7 +1,7 @@
 #Requires -Version 7
 <#
 .SYNOPSIS
-  Builds and packs the System.Text.Xml packages into artifacts/packages.
+  Builds and packs the XmlNext.Text.Xml packages into artifacts/packages.
 
 .EXAMPLE
   ./build/pack.ps1                         # 0.1.0-preview
@@ -21,7 +21,7 @@ $Output = [IO.Path]::GetFullPath($Output)
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
 
 # PackageOutputPath rather than -o: -o with a solution also redirects every project's build output.
-$arguments = @('pack', (Join-Path $root 'System.Text.Xml.slnx'), '-c', $Configuration, "-p:PackageOutputPath=$Output")
+$arguments = @('pack', (Join-Path $root 'XmlNext.Text.Xml.slnx'), '-c', $Configuration, "-p:PackageOutputPath=$Output")
 if ($Version) { $arguments += "-p:Version=$Version" }
 elseif ($VersionSuffix) { $arguments += "-p:VersionSuffix=$VersionSuffix" }
 

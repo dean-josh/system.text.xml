@@ -1,6 +1,6 @@
 # Feature comparison
 
-How System.Text.Xml (with System.Text.Xml.Soap and dotnet-xmlgen) compares with:
+How XmlNext.Text.Xml (with XmlNext.Text.Xml.Soap and dotnet-xmlgen) compares with:
 
 1. **System.Text.Json**, the library it is modelled on.
 2. **System.Xml**, the library it replaces: the readers and writers, the DOMs, XPath, XSLT and schemas, XmlSerializer, and DataContractSerializer.
@@ -8,7 +8,7 @@ How System.Text.Xml (with System.Text.Xml.Soap and dotnet-xmlgen) compares with:
 
 Status as of 2026-10-19 (v0.1 preview, 634 tests). Each part ends with the gaps worth closing, by priority, and what is new compared with that library. The [overall priorities](#overall-priorities) come last.
 
-**Status words** describe System.Text.Xml:
+**Status words** describe XmlNext.Text.Xml:
 
 | Word | Meaning |
 |---|---|
@@ -29,7 +29,7 @@ The public API follows System.Text.Json type by type (`Utf8JsonReader` → `Utf8
 
 ### 1.1 Reader (`Utf8JsonReader` → `Utf8XmlReader`)
 
-| System.Text.Json | System.Text.Xml | Status | Notes |
+| System.Text.Json | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | `ref struct` over UTF-8 bytes | `ref struct` over UTF-8 bytes | Yes | Nearly allocation-free; XML names are compared as UTF-8 (`LocalNameEquals("item"u8)`) |
 | `ReadOnlySequence<byte>` input, `Position` | Same | Yes | |
@@ -50,7 +50,7 @@ The public API follows System.Text.Json type by type (`Utf8JsonReader` → `Utf8
 
 ### 1.2 Writer (`Utf8JsonWriter` → `Utf8XmlWriter`)
 
-| System.Text.Json | System.Text.Xml | Status | Notes |
+| System.Text.Json | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | `IBufferWriter<byte>` / `Stream`, `Flush`, `FlushAsync`, `Reset`, `BytesPending`, `BytesCommitted`, `Dispose(Async)` | Same | Yes | |
 | `Indented`, `IndentCharacter`, `IndentSize`, `NewLine`, `MaxDepth`, `SkipValidation` | Same | Yes | Never indents inside `xml:space="preserve"` |
@@ -65,7 +65,7 @@ The public API follows System.Text.Json type by type (`Utf8JsonReader` → `Utf8
 
 ### 1.3 Read-only DOM (`JsonDocument` / `JsonElement` → `XmlDocument` / `XmlElement`)
 
-| System.Text.Json | System.Text.Xml | Status | Notes |
+| System.Text.Json | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | Pooled, read-only, rows over the original bytes, `IDisposable` | Same | Yes | |
 | `Parse` (bytes, string, `Stream`, `ReadOnlySequence<byte>`), `ParseAsync`, `ParseValue(ref reader)` | Same | Yes | Encoding detected for byte and stream input |
@@ -80,7 +80,7 @@ The public API follows System.Text.Json type by type (`Utf8JsonReader` → `Utf8
 
 ### 1.4 Mutable DOM (`JsonNode` → `XmlNode`)
 
-| System.Text.Json | System.Text.Xml | Status | Notes |
+| System.Text.Json | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | `JsonNode`, `JsonObject`, `JsonArray`, `JsonValue` | `XmlNode`, `XmlElementNode` (attributes and children), `XmlTextNode`, `XmlCDataNode`, `XmlCommentNode`, `XmlProcessingInstructionNode`, `XmlDocumentNode` | Yes | `XmlDocumentNode` holds the declaration, DOCTYPE and top-level nodes |
 | `Parse` (string, bytes, `Stream`, reader) | Same | Yes | |
@@ -94,7 +94,7 @@ The public API follows System.Text.Json type by type (`Utf8JsonReader` → `Utf8
 
 ### 1.5 Serializer entry points (`JsonSerializer` → `XmlSerializer`)
 
-| System.Text.Json | System.Text.Xml | Status | Notes |
+| System.Text.Json | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | `Serialize` / `Deserialize` with string, UTF-8 bytes, `Stream`, reader/writer | Same, plus `TextReader` / `TextWriter` | Yes | |
 | `SerializeAsync` / `DeserializeAsync` (`Stream`, `PipeWriter`/`PipeReader` .NET 10) | Same | Yes | Both stream, see §1.10 |
@@ -103,7 +103,7 @@ The public API follows System.Text.Json type by type (`Utf8JsonReader` → `Utf8
 | `SerializeToDocument` / `SerializeToNode` / `SerializeToElement`; `Deserialize(JsonDocument / JsonElement / JsonNode)` | `SerializeToDocument`, `SerializeToNode`; `Deserialize(XmlDocument / XmlElement / XmlNode)` | Yes | No `SerializeToElement` (use `SerializeToDocument().RootElement`) |
 | `Deserialize(ReadOnlySpan<char>)` | Same (options, `XmlTypeInfo<T>`, `Type`, context) | Yes | |
 | Overloads with `JsonTypeInfo<T>` | Same with `XmlTypeInfo<T>` | Yes | |
-| Overloads with a non-generic `JsonTypeInfo`, or `(Type, JsonSerializerContext)` | Same | Yes | Used by System.Text.Xml.Http and, later, the ASP.NET Core formatters |
+| Overloads with a non-generic `JsonTypeInfo`, or `(Type, JsonSerializerContext)` | Same | Yes | Used by XmlNext.Text.Xml.Http and, later, the ASP.NET Core formatters |
 | `JsonSerializer.IsReflectionEnabledByDefault` | `XmlSerializer.IsReflectionEnabledByDefault` | Yes | Same feature switch, set for trimmed and AOT publishing |
 
 ### 1.6 Options (`JsonSerializerOptions` → `XmlSerializerOptions`)
@@ -133,7 +133,7 @@ The public API follows System.Text.Json type by type (`Utf8JsonReader` → `Utf8
 
 ### 1.7 Attributes
 
-| System.Text.Json | System.Text.Xml | Status |
+| System.Text.Json | XmlNext.Text.Xml | Status |
 |---|---|---|
 | `[JsonPropertyName]` | `[XmlElement]`, `[XmlAttribute]`, `[XmlText]`, `[XmlArray]` / `[XmlArrayItem]` | Yes (the XML attributes also choose the XML construct) |
 | `[JsonPropertyOrder]` | `Order` on `[XmlElement]` / `[XmlArray]` | Yes |
@@ -150,7 +150,7 @@ The public API follows System.Text.Json type by type (`Utf8JsonReader` → `Utf8
 
 ### 1.8 Contracts and converters
 
-| System.Text.Json | System.Text.Xml | Status | Notes |
+| System.Text.Json | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | `JsonTypeInfo`, `JsonPropertyInfo`, `DefaultJsonTypeInfoResolver.Modifiers` | `XmlTypeInfo`, `XmlPropertyInfo`, `DefaultXmlTypeInfoResolver.Modifiers` | Yes | |
 | `JsonTypeInfo.CreateObject`, `OnSerializing` …, `PolymorphismOptions`, `UnmappedMemberHandling`, `PreferredPropertyObjectCreationHandling` | Same | Yes | |
@@ -171,7 +171,7 @@ All present and equivalent: `xsi:type` polymorphism (`[XmlInclude]`, or contract
 
 ### 1.10 Streaming
 
-| System.Text.Json | System.Text.Xml | Status |
+| System.Text.Json | XmlNext.Text.Xml | Status |
 |---|---|---|
 | Resumable converters: `DeserializeAsync(Stream)` reads as data arrives, `SerializeAsync` flushes at `DefaultBufferSize` | Same: object and collection converters pause between child elements; simple values, custom converters, `IXmlSerializable` and captured XML are read once complete | Yes |
 | `DeserializeAsyncEnumerable` memory bound by the largest item | Same | Yes |
@@ -181,32 +181,32 @@ All present and equivalent: `xsi:type` polymorphism (`[XmlInclude]`, or contract
 
 ### 1.11 Source generation and Native AOT
 
-| System.Text.Json | System.Text.Xml | Status | Notes |
+| System.Text.Json | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | `JsonSerializerContext`, `[JsonSerializable(TypeInfoPropertyName, GenerationMode)]` | `XmlSerializerContext`, `[XmlSerializable]` | Yes | |
 | `JsonSourceGenerationMode` (Metadata / Serialization fast path) | `XmlSourceGenerationMode` | Yes | The fast path binds to the run-time contract, so options and modifiers still apply |
 | `[JsonSourceGenerationOptions]`: defaults, ignore conditions, naming, fields, indentation, nullable annotations, unmapped members, buffer size | Same set | Yes | |
 | `[JsonSourceGenerationOptions]`: `Converters`, `MaxDepth`, `IndentCharacter` / `IndentSize` / `NewLine`, `ReadCommentHandling`, `UnknownTypeHandling`, `AllowTrailingCommas`, `NumberHandling`, `UseStringEnumConverter` | `[XmlSourceGenerationOptions]` | **Yes** | `Converters` (STXGEN009 for invalid types), `MaxDepth`, `IndentCharacter` / `IndentSize` / `NewLine`, `ReadCommentHandling`; also `DocumentTypeHandling`, `ReferenceHandler` (`XmlKnownReferenceHandler`) and `NamespacePrefixes` (STXGEN010). The rest are N/A |
-| AOT- and trim-safe (`IsAotCompatible`, no `MakeGenericType`, `[UnsafeAccessor]` for non-public members) | Same | Yes | `samples/System.Text.Xml.AotSample` |
+| AOT- and trim-safe (`IsAotCompatible`, no `MakeGenericType`, `[UnsafeAccessor]` for non-public members) | Same | Yes | `samples/XmlNext.Text.Xml.AotSample` |
 | Generator diagnostics | `STXGEN…` diagnostics | Yes | |
 | — | Generated metadata for WCF service and message contracts (`[ServiceContract]`, `[MessageContract]`), and for System.Xml.Serialization and data contract models | New | |
-| — | The generator ships inside the System.Text.Xml package (as STJ's does) | Yes | |
+| — | The generator ships inside the XmlNext.Text.Xml package (as STJ's does) | Yes | |
 
 Startup: a source-generated context with ReadyToRun publishing does the first serialization in 8.5 ms, against 22.2 ms for System.Xml's XmlSerializer (StartupProbe, median of 20 processes).
 
 ### 1.12 Schemas and tooling
 
-| System.Text.Json | System.Text.Xml | Status |
+| System.Text.Json | XmlNext.Text.Xml | Status |
 |---|---|---|
 | `JsonSchemaExporter` (.NET 9) | `XmlSchemaExporter` (XSD from the contracts, so options, modifiers and generated contexts apply) | Yes. It returns System.Xml's `XmlSchemaSet` |
 | — (no code generation from JSON Schema in the BCL) | `dotnet-xmlgen`: C# from XSD and WSDL, in-place updates, settings files, MSBuild integration, `--wcf`, adoption of xsd.exe / svcutil code, XSD export from assemblies | New |
 
 ### 1.13 Ecosystem
 
-| System.Text.Json | System.Text.Xml | Status |
+| System.Text.Json | XmlNext.Text.Xml | Status |
 |---|---|---|
-| `System.Net.Http.Json` (`GetFromJsonAsync`, `PostAsJsonAsync`, `JsonContent`, `ReadFromJsonAsync`, `GetFromJsonAsAsyncEnumerable`) | System.Text.Xml.Http (`GetFromXmlAsync`, `PostAsXmlAsync`, `XmlContent`, `ReadFromXmlAsync`, `GetFromXmlAsAsyncEnumerable`) | Yes. Requests also send `Accept: application/xml` |
-| ASP.NET Core: input/output formatters, minimal APIs (`Results.Json`, `ReadFromJsonAsync`, `WriteAsJsonAsync`), `JsonOptions` | System.Text.Xml.AspNetCore: `SystemTextXml…Formatter`, `XmlResults.Xml`, `XmlBody<T>`, `ReadFromXmlAsync`, `WriteAsXmlAsync`, `XmlOptions` | Yes. Minimal APIs need `XmlBody<T>` for bodies (`[FromBody]` is JSON only) |
+| `System.Net.Http.Json` (`GetFromJsonAsync`, `PostAsJsonAsync`, `JsonContent`, `ReadFromJsonAsync`, `GetFromJsonAsAsyncEnumerable`) | XmlNext.Text.Xml.Http (`GetFromXmlAsync`, `PostAsXmlAsync`, `XmlContent`, `ReadFromXmlAsync`, `GetFromXmlAsAsyncEnumerable`) | Yes. Requests also send `Accept: application/xml` |
+| ASP.NET Core: input/output formatters, minimal APIs (`Results.Json`, `ReadFromJsonAsync`, `WriteAsJsonAsync`), `JsonOptions` | XmlNext.Text.Xml.AspNetCore: `XmlNext…Formatter`, `XmlResults.Xml`, `XmlBody<T>`, `ReadFromXmlAsync`, `WriteAsXmlAsync`, `XmlOptions` | Yes. Minimal APIs need `XmlBody<T>` for bodies (`[FromBody]` is JSON only) |
 | SignalR / gRPC JSON transcoding, configuration binding | — | N/A |
 
 ### 1.14 Gaps against System.Text.Json
@@ -227,7 +227,7 @@ System.Xml covers much more than serialization. The table groups it by component
 
 ### 2.1 Reading and writing
 
-| System.Xml | System.Text.Xml | Status | Notes |
+| System.Xml | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | `XmlReader` (UTF-16, class, pulls from a `Stream`) | `Utf8XmlReader` (UTF-8, `ref struct`, resumable over buffers) | Yes | Different model (STJ's), same information |
 | `ReadElementContentAsInt` etc. | `GetInt32` / `TryGetInt32` etc. | Yes | |
@@ -254,7 +254,7 @@ System.Xml covers much more than serialization. The table groups it by component
 
 ### 2.2 DOMs
 
-| System.Xml | System.Text.Xml | Status | Notes |
+| System.Xml | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | `XPathDocument` (read-only, XPath) | `XmlDocument` (pooled, read-only, almost allocation-free) | Yes | |
 | `XmlDocument` (W3C DOM) | `XmlDocumentNode` / `XmlElementNode` | Partial | Same content model, simpler API: no `CreateElement` factories or `ImportNode` (nodes are created with `new`), no `Normalize`, no `XmlNamedNodeMap` |
@@ -268,7 +268,7 @@ System.Xml covers much more than serialization. The table groups it by component
 
 ### 2.3 XPath and XSLT
 
-| System.Xml | System.Text.Xml | Status | Notes |
+| System.Xml | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | XPath 1.0: axes, operators, core functions | Same, on both DOMs; compiled `XPathExpression` (thread-safe, reusable) | Yes | `XPathCompatibilityTests` compares about 75 queries with System.Xml |
 | `namespace::` axis | — | **No** | Namespace declarations are not nodes in these DOMs |
@@ -277,29 +277,29 @@ System.Xml covers much more than serialization. The table groups it by component
 | `XPathNavigator` API (cursor model, editable navigator) | — | **No** | `SelectNodes` / `Evaluate` cover queries |
 | Attributes as nodes in results | `SelectAttributes`, or `Evaluate` | Partial | Attributes are not nodes in either DOM |
 | Performance (1,000-line order, against System.Xml's `XmlDocument.SelectNodes`) | `/Order/Lines/Line` 0.89× / 1.00×; `//Line[Quantity > 3]/Sku` 0.64× / 0.86×; `//Line[last()]` 0.25× / 0.31× (read-only / mutable DOM) | New | Lower is faster |
-| XSLT 1.0 (`XslCompiledTransform`), extension objects | `XsltStylesheet`, `XsltArguments` (System.Text.Xml.Xsl) | Yes | Native, on both DOMs; differential tests against XslCompiledTransform. No `msxsl:script` / `msxsl:` functions or `namespace::` axis; result tree fragments are node-sets |
+| XSLT 1.0 (`XslCompiledTransform`), extension objects | `XsltStylesheet`, `XsltArguments` (XmlNext.Text.Xml.Xsl) | Yes | Native, on both DOMs; differential tests against XslCompiledTransform. No `msxsl:script` / `msxsl:` functions or `namespace::` axis; result tree fragments are node-sets |
 | — (System.Xml has XSLT 1.0 only) | XSLT 2.0/3.0 on the XPath 3.1 engine (`version` 2.0 or more) | New, in progress | Functions, grouping, analyze-string, typed sequences, next-match, tunnel parameters, modes, character maps, result documents, iterate, try/catch, text value templates, where-populated / on-empty, assert, evaluate, xsl:map, json / adaptive output, accumulators, xsl:merge, source-document, extension objects |
 | XQuery | — | N/A (not in System.Xml either) | |
 
 ### 2.4 Encodings, names and security
 
-| System.Xml | System.Text.Xml | Status |
+| System.Xml | XmlNext.Text.Xml | Status |
 |---|---|---|
 | Encoding detection (BOM, declaration) | `XmlEncoding`: BOM, first bytes, declaration (XML 1.0 Appendix F); code pages with `CodePagesEncodingProvider` | Yes |
 | `XmlConvert` (names, values) | `XmlConvert`, same members, plus UTF-8 `TryParse` / `TryFormat` | Yes |
 | Secure defaults | No DTDs, no external resources, depth limits on reader and writer | Yes, stricter |
-| Canonicalization (C14N): `XmlDsigC14NTransform`, `XmlDsigExcC14NTransform` (System.Security.Cryptography.Xml) | `XmlCanonicalizer` (System.Text.Xml.Security): C14N 1.0, 1.1, Exclusive, with or without comments | Yes (and 1.1, which .NET lacks) |
-| `SignedXml` (System.Security.Cryptography.Xml) | `XmlSigner`, `XmlSignatureVerifier` (System.Text.Xml.Security) | Partial | Same-document references (`""`, `#id`) with enveloped and canonicalization transforms; RSA, ECDSA, HMAC. No XPath/XSLT transforms, external or Object references, DSA |
+| Canonicalization (C14N): `XmlDsigC14NTransform`, `XmlDsigExcC14NTransform` (System.Security.Cryptography.Xml) | `XmlCanonicalizer` (XmlNext.Text.Xml.Security): C14N 1.0, 1.1, Exclusive, with or without comments | Yes (and 1.1, which .NET lacks) |
+| `SignedXml` (System.Security.Cryptography.Xml) | `XmlSigner`, `XmlSignatureVerifier` (XmlNext.Text.Xml.Security) | Partial | Same-document references (`""`, `#id`) with enveloped and canonicalization transforms; RSA, ECDSA, HMAC. No XPath/XSLT transforms, external or Object references, DSA |
 | `EncryptedXml` (System.Security.Cryptography.Xml) | — | **No** |
 | XInclude, XML 1.1 | — | N/A (not in System.Xml either) |
 
 ### 2.5 XML Schema
 
-| System.Xml | System.Text.Xml | Status | Notes |
+| System.Xml | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | `XmlSchemaSet` (load, compile) | — | **No** at run time | dotnet-xmlgen and `XmlSchemaExporter` use System.Xml's `XmlSchemaSet` |
 | Validation of readers and DOMs | `XmlDocument.Validate`, `XmlDocumentNode.Validate`; the serializer over a validating `XmlReader` | Yes | Delegated to System.Xml's validator, read through the DOMs' System.Xml readers (2026-11-26); `ValidateDataTypes` still checks the lexical forms of `DataType` members |
-| `XmlSchemaInference` (XSD from XML instances; `xsd.exe file.xml`) | `dotnet xmlgen infer`, `XmlSchemaInferrer` (System.Text.Xml.Tools) | Yes | System.Xml's inference, numeric types widened |
+| `XmlSchemaInference` (XSD from XML instances; `xsd.exe file.xml`) | `dotnet xmlgen infer`, `XmlSchemaInferrer` (XmlNext.Text.Xml.Tools) | Yes | System.Xml's inference, numeric types widened |
 | `XmlSchemaExporter` / `XsdDataContractExporter` (XSD from types) | `XmlSchemaExporter.GetXmlSchemas` (from the contracts), `dotnet xmlgen export` | Yes | Validated against what the serializer writes, in every import test |
 | `xsd.exe /classes` (C# from XSD) | `dotnet xmlgen` | Yes, and more | Nullable types instead of `XSpecified`, `List<T>`, PascalCase names, a context for AOT; `--wcf` gives xsd.exe-compatible shapes; in-place updates keep edits; substitution groups become choices |
 | `xsd.exe /dataset` (typed `DataSet`s) | — | N/A | |
@@ -307,7 +307,7 @@ System.Xml covers much more than serialization. The table groups it by component
 
 ### 2.6 XmlSerializer
 
-| `System.Xml.Serialization.XmlSerializer` | System.Text.Xml `XmlSerializer` | Status | Notes |
+| `System.Xml.Serialization.XmlSerializer` | XmlNext.Text.Xml `XmlSerializer` | Status | Notes |
 |---|---|---|---|
 | The attribute model (`XmlRoot` … `XmlChoiceIdentifier`, `[DefaultValue]`) | Same names, constructors and properties; and System.Xml's attributes themselves are read | Yes | |
 | Unchanged xsd.exe / svcutil models: public fields, `XSpecified` / `ShouldSerializeX()`, `char` as a number, `Nullable<T>` as `xsi:nil`, mixed content as `XmlNode[]`, `object` as `XmlNode[]`, field-before-property order | Same (`SystemXmlRules`, on automatically for System.Xml-attributed types) | Yes | `SystemXmlCompatibilityTests` against XmlSerializer itself |
@@ -332,7 +332,7 @@ System.Xml covers much more than serialization. The table groups it by component
 
 ### 2.7 DataContractSerializer
 
-| `DataContractSerializer` | System.Text.Xml | Status | Notes |
+| `DataContractSerializer` | XmlNext.Text.Xml | Status | Notes |
 |---|---|---|---|
 | `[DataContract]` / `[DataMember]` / `[CollectionDataContract]` / `[EnumMember]` | Same rules for those types (`DataContractRules`, automatic) | Yes | `DataContractCompatibilityTests` against DataContractSerializer |
 | POCO rules (types without attributes) | `DataContractRules = true` | Yes | |
@@ -343,7 +343,7 @@ System.Xml covers much more than serialization. The table groups it by component
 | `[Serializable]` (fields) | Same, with `DataContractRules = true` | Partial | Reflection only; `ISerializable` is not supported |
 | Generic name formats (`Name = "…{0}"`) and the generated hash suffix | — | **No** | |
 | `NetDataContractSerializer`, `DataContractJsonSerializer` | — | N/A | |
-| Binary XML / MTOM encodings | MTOM through System.Text.Xml.Soap | **Partial** | See §2.1 |
+| Binary XML / MTOM encodings | MTOM through XmlNext.Text.Xml.Soap | **Partial** | See §2.1 |
 
 ### 2.8 Gaps against System.Xml
 
@@ -354,7 +354,7 @@ System.Xml covers much more than serialization. The table groups it by component
 | — | Unknown-node callbacks on the serializer | Done (2026-11-26): `XmlSerializerOptions.OnUnmappedNode` |
 | P3 | XSLT | XSLT 1.0 done (2026-11-24); XPath 3.1 engine done (2026-11-26); XSLT 2.0/3.0 core in progress |
 | — | `IExtensibleDataObject`, `[Serializable]` for data contracts | Done (2026-11-27); `ISerializable` is not supported |
-| P3 | WS-Security X.509 signatures in System.Text.Xml.Soap | Done (2026-11-24): envelopes, SoapClient and MapSoapService |
+| P3 | WS-Security X.509 signatures in XmlNext.Text.Xml.Soap | Done (2026-11-24): envelopes, SoapClient and MapSoapService |
 | P3 | Binary XML | Needed for WCF's `net.tcp` (MTOM done 2026-11-27) |
 | P3 | DOM change events, `XName` / `XNamespace`, `XPathNavigator` | Low demand (schema inference done 2026-11-27: `dotnet xmlgen infer`) |
 | — | DTD processing, external entities and resources | By design (security) |
@@ -365,11 +365,11 @@ System.Xml covers much more than serialization. The table groups it by component
 
 ## Part 3: WCF
 
-WCF is a whole communication stack: service model, serialization, encoders, transports, security, reliability and hosting. System.Text.Xml.Soap covers the **message** layer: what goes inside the envelope, and the contracts that describe it. Sending and receiving messages (HTTP) is the next roadmap item. This part compares WCF on .NET Framework, the WCF client on .NET (System.ServiceModel.* packages) and CoreWCF (WCF services on ASP.NET Core).
+WCF is a whole communication stack: service model, serialization, encoders, transports, security, reliability and hosting. XmlNext.Text.Xml.Soap covers the **message** layer: what goes inside the envelope, and the contracts that describe it. Sending and receiving messages (HTTP) is the next roadmap item. This part compares WCF on .NET Framework, the WCF client on .NET (System.ServiceModel.* packages) and CoreWCF (WCF services on ASP.NET Core).
 
 ### 3.1 Contracts
 
-| WCF | System.Text.Xml.Soap | Status | Notes |
+| WCF | XmlNext.Text.Xml.Soap | Status | Notes |
 |---|---|---|---|
 | `[ServiceContract]` (name, namespace, inheritance) | Read as it is, or `[SoapServiceContract]`; `SoapServiceContract.FromType`, or a generated context | Yes | `ContractDescription` comparisons in the tests |
 | `[OperationContract]`: name, `Action`, `ReplyAction` (defaults, `"*"`), `IsOneWay`, sync/`Async`/`Begin…End` pairs | Same | Yes | |
@@ -385,7 +385,7 @@ WCF is a whole communication stack: service model, serialization, encoders, tran
 
 ### 3.2 Messages and encodings
 
-| WCF | System.Text.Xml.Soap | Status | Notes |
+| WCF | XmlNext.Text.Xml.Soap | Status | Notes |
 |---|---|---|---|
 | SOAP 1.1 and 1.2 envelopes | Same; the version is detected on read | Yes | |
 | `FaultException`, `FaultException<T>`, `MessageFault` (codes, subcodes, reasons, details, node, actor/role) | `SoapFault` (version neutral), `SoapFaultException`, `SoapFaultException<TDetail>` for declared faults | Yes | |
@@ -398,7 +398,7 @@ WCF is a whole communication stack: service model, serialization, encoders, tran
 
 ### 3.3 WS-* protocols
 
-| WCF | System.Text.Xml.Soap | Status | Notes |
+| WCF | XmlNext.Text.Xml.Soap | Status | Notes |
 |---|---|---|---|
 | WS-Addressing 1.0 and August 2004 (`MessageHeaders`, `EndpointAddress`, reference parameters, `ReplyTo`/`FaultTo`, `RelatesTo`) | `WsAddressingHeaders`, `WsEndpointReference` | Yes | Request, reply and fault replies |
 | WS-Security UsernameToken (text, digest), Timestamp | `WsSecurityHeader`, `WsUsernameToken`, `WsTimestamp` | Yes | Validation of timestamps and passwords |
@@ -409,13 +409,13 @@ WCF is a whole communication stack: service model, serialization, encoders, tran
 
 ### 3.4 Clients, services, transports and hosting
 
-| WCF | System.Text.Xml.Soap | Status | Notes |
+| WCF | XmlNext.Text.Xml.Soap | Status | Notes |
 |---|---|---|---|
-| Client: `ClientBase<T>`, `ChannelFactory<T>`, generated `…Client` classes | `SoapClient` (System.Text.Xml.Soap.Http) over `HttpClient`; dotnet-xmlgen generates `…Client : SoapClient, IContract` | Yes | Typed clients for `IHttpClientFactory`; no channel factory over an interface at run time |
+| Client: `ClientBase<T>`, `ChannelFactory<T>`, generated `…Client` classes | `SoapClient` (XmlNext.Text.Xml.Soap.Http) over `HttpClient`; dotnet-xmlgen generates `…Client : SoapClient, IContract` | Yes | Typed clients for `IHttpClientFactory`; no channel factory over an interface at run time |
 | `SOAPAction` (SOAP 1.1 header) and `action=` (SOAP 1.2 content type) | Set by `SoapClient` | Yes | |
 | Bindings: `BasicHttpBinding`, `WSHttpBinding`, `NetTcpBinding`, `NetNamedPipeBinding`, `WebHttpBinding`, custom bindings | — | **No** | The HTTP work targets the `BasicHttpBinding` and WS-Addressing cases |
 | Transport security (HTTPS, Windows authentication, client certificates) | — | **No** | Comes from `HttpClient` / ASP.NET Core once the HTTP layer exists |
-| Service hosting: `ServiceHost`, CoreWCF on ASP.NET Core | `MapSoapService` (System.Text.Xml.Soap.AspNetCore): dispatch by action, faults, WS-Addressing replies, WS-Security checks | Yes | HTTP only; implementations through reflection or `ISoapService` (AOT) |
+| Service hosting: `ServiceHost`, CoreWCF on ASP.NET Core | `MapSoapService` (XmlNext.Text.Xml.Soap.AspNetCore): dispatch by action, faults, WS-Addressing replies, WS-Security checks | Yes | HTTP only; implementations through reflection or `ISoapService` (AOT) |
 | Instancing, concurrency, throttling, sessions | — | **No** | ASP.NET Core's own model would apply |
 | Behaviors (`IServiceBehavior`, `IOperationBehavior`, `IErrorHandler`), configuration (`system.serviceModel`) | — | **No** | |
 | Metadata: WSDL export, MEX, `?wsdl` | `SoapWsdlExporter`; `MapSoapService` answers `?wsdl` / `?singleWsdl` | Partly | WSDL 1.1 in one document, document/literal; no MEX or WS-Policy |
@@ -424,7 +424,7 @@ WCF is a whole communication stack: service model, serialization, encoders, tran
 
 | WCF tooling | dotnet-xmlgen | Status | Notes |
 |---|---|---|---|
-| `dotnet-svcutil` / `svcutil.exe`: data types and contracts from WSDL (files or URLs) | Same, with System.Text.Xml.Soap's attributes, or WCF's (`--wcf`) | Yes | |
+| `dotnet-svcutil` / `svcutil.exe`: data types and contracts from WSDL (files or URLs) | Same, with XmlNext.Text.Xml.Soap's attributes, or WCF's (`--wcf`) | Yes | |
 | Client classes (`…Client : ClientBase<T>`) and configuration | `…Client : SoapClient`, with the WSDL's address, SOAP version and WS-Addressing as defaults | Yes | No configuration file; options in code |
 | `[DataContract]` types (svcutil's default when the schema allows) | `--data-contract` (.NET's `XsdDataContractImporter`) | Yes | From XSD and WSDL; wrapped operations take parameters. Falls back to XmlSerializer-style types, with a warning, as svcutil does. Dictionaries need the tool on .NET 11 |
 | Plain-parameter operations (svcutil's default) | Message contracts for document style; parameters for RPC style with `--wcf`, and for wrapped operations with `--data-contract` | Partial | Both describe the same messages; XmlSerializer-style document operations stay message contracts |
@@ -456,7 +456,7 @@ WCF is a whole communication stack: service model, serialization, encoders, tran
 
 The gaps above, ordered for the next steps:
 
-1. **HTTP integration (done, 2026-10-28):** `HttpClient` extensions and `XmlContent` (System.Text.Xml.Http), non-generic `XmlTypeInfo` overloads, `SoapClient` (System.Text.Xml.Soap.Http) and generated clients, ASP.NET Core formatters and minimal API helpers, and the ASP.NET Core SOAP endpoint (`MapSoapService`) with WSDL publishing, and generated service bases (`--service-bases`).
+1. **HTTP integration (done, 2026-10-28):** `HttpClient` extensions and `XmlContent` (XmlNext.Text.Xml.Http), non-generic `XmlTypeInfo` overloads, `SoapClient` (XmlNext.Text.Xml.Soap.Http) and generated clients, ASP.NET Core formatters and minimal API helpers, and the ASP.NET Core SOAP endpoint (`MapSoapService`) with WSDL publishing, and generated service bases (`--service-bases`).
 2. **System.Xml interop for gradual migration (done, 2026-11-22).** The serializer over System.Xml's `XmlReader` / `XmlWriter` (sync and async), conversions between the DOMs with `Parse(XmlReader)` / `WriteTo(XmlWriter)`, and System.Xml readers and writers over the library's DOMs (`CreateReader()`, `CreateWriter()`).
 3. **Source-generation option parity (done, 2026-11-22).** `Converters`, `MaxDepth`, indentation, comments, `DocumentTypeHandling`, `ReferenceHandler` and namespace prefixes on `[XmlSourceGenerationOptions]`, and an `[XmlUnmappedMemberHandling]` attribute.
 4. **Validation and querying.** Schema validation (delegating to System.Xml), XPath variables and functions, reader fragments and line information.

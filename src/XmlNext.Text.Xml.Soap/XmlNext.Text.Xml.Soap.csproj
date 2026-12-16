@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SOAP 1.1 / 1.2 envelopes on top of XmlNext.Text.Xml: envelope, header blocks, faults and message contracts,
+    plus WS-Addressing (Addressing folder) and WS-Security UsernameToken / Timestamp (Security folder; no signatures or encryption).
+    Body and header content is serialized by XmlNext.Text.Xml (reflection or a source-generated XmlSerializerContext).
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>XmlNext.Text.Xml.Soap</AssemblyName>
+    <PackageId>$(XmlPackageIdBase).Soap</PackageId>
+    <PackageTags>xml;soap;ws-addressing;ws-security;wcf;serialization</PackageTags>
+    <RootNamespace>XmlNext.Text.Xml.Soap</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>SOAP 1.1 and 1.2 envelopes (headers, faults, message contracts), WS-Addressing and WS-Security (UsernameToken, Timestamp) for XmlNext.Text.Xml.</Description>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XmlNext.Text.Xml\XmlNext.Text.Xml.csproj" />
+    <!-- WS-Security X.509 signatures (Security/WsSecuritySignature.cs): canonicalization and XML signatures. -->
+    <ProjectReference Include="..\XmlNext.Text.Xml.Security\XmlNext.Text.Xml.Security.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="XmlNext.Text.Xml.Soap.Tests" />
+  </ItemGroup>
+
+</Project>

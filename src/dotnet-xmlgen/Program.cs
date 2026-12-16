@@ -1,7 +1,7 @@
 using System.Reflection;
-using System.Text.Xml.Tools;
+using XmlNext.Text.Xml.Tools;
 
-namespace System.Text.Xml.Tools.Cli;
+namespace XmlNext.Text.Xml.Tools.Cli;
 
 /// <summary>The dotnet-xmlgen command line.</summary>
 internal static class Program
@@ -9,8 +9,8 @@ internal static class Program
     private const string Usage = """
         Usage: dotnet xmlgen [generate] <schema.xsd | service.wsdl | directory | URL>... [options]
 
-        Generates System.Text.Xml models (C#) from XML Schema and WSDL 1.1. Imports and includes are followed.
-        A WSDL also gives service contracts, message contracts and endpoint addresses (System.Text.Xml.Soap).
+        Generates XmlNext.Text.Xml models (C#) from XML Schema and WSDL 1.1. Imports and includes are followed.
+        A WSDL also gives service contracts, message contracts and endpoint addresses (XmlNext.Text.Xml.Soap).
 
         Usage: dotnet xmlgen init <schema.xsd | service.wsdl | directory | URL>... [options] [-s <name.xmlgen.json>] [--force]
 
@@ -30,7 +30,7 @@ internal static class Program
 
         Usage: dotnet xmlgen export <assembly.dll> [--type <name>]... [--context <name>] [-o <directory | file.xsd>]
 
-        Writes the XML Schema of model types (the named types, else every public type with [XmlRoot]) as System.Text.Xml
+        Writes the XML Schema of model types (the named types, else every public type with [XmlRoot]) as XmlNext.Text.Xml
         reads and writes them: one .xsd file per namespace (default: the current directory).
 
         Generate options:
@@ -53,10 +53,10 @@ internal static class Program
           --context <name>            The XmlSerializerContext's name (default: <last namespace part>XmlContext).
           --no-context                Do not generate an XmlSerializerContext.
           --no-clients                Do not generate client classes for WSDL service contracts ({Name}Client, a
-                                      SoapClient over HttpClient; the code then needs System.Text.Xml.Soap.Http).
+                                      SoapClient over HttpClient; the code then needs XmlNext.Text.Xml.Soap.Http).
           --service-bases             Generate a service base for WSDL service contracts ({Name}ServiceBase, which a
                                       service derives from, and a Map{Name}Service<TService> extension; the code then
-                                      needs System.Text.Xml.Soap.AspNetCore).
+                                      needs XmlNext.Text.Xml.Soap.AspNetCore).
           --internal                  Generate internal types.
           --wcf                       Code that also works with WCF and System.Xml's XmlSerializer (as dotnet-svcutil's):
                                       System.Xml.Serialization and System.ServiceModel attributes, XSpecified members
@@ -76,9 +76,9 @@ internal static class Program
           -s, --settings <file>       A settings file to run (init: the file to write).
           --force                     init: replace an existing settings file.
           --dependency-file <file>    Write the local files the code was generated from (inputs, imports, includes and
-                                      settings files), one per line, for incremental builds (used by System.Text.Xml.Build).
+                                      settings files), one per line, for incremental builds (used by XmlNext.Text.Xml.Build).
           -q, --quiet                 Do not print warnings.
-          --msbuild                   Print warnings and errors in MSBuild's format (used by System.Text.Xml.Build).
+          --msbuild                   Print warnings and errors in MSBuild's format (used by XmlNext.Text.Xml.Build).
           -h, --help                  Show this help.
           --version                   Show the version.
 

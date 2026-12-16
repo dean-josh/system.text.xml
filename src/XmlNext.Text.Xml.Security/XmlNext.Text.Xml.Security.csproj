@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    XML security on top of XmlNext.Text.Xml: canonicalization (Canonical XML 1.0 and 1.1, Exclusive XML Canonicalization 1.0)
+    and, next, XML signatures. Native: no System.Xml DOM and no System.Security.Cryptography.Xml.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>XmlNext.Text.Xml.Security</AssemblyName>
+    <PackageId>$(XmlPackageIdBase).Security</PackageId>
+    <PackageTags>xml;c14n;canonicalization;xmldsig;signature;security</PackageTags>
+    <RootNamespace>XmlNext.Text.Xml.Security</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>XML canonicalization (C14N 1.0, 1.1 and Exclusive C14N) and XML signatures (XML-DSig: RSA, ECDSA, HMAC) for XmlNext.Text.Xml documents.</Description>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\XmlNext.Text.Xml\XmlNext.Text.Xml.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="XmlNext.Text.Xml.Security.Tests" />
+  </ItemGroup>
+
+</Project>

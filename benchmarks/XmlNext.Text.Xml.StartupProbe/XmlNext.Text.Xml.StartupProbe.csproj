@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Cold-start probe: runs one scenario once in a fresh process and prints its phase timings as CSV. Use the script,
+    which publishes it twice (JIT only, and ReadyToRun) and collects timings plus the list of JIT-compiled methods:
+      powershell -ExecutionPolicy Bypass -File benchmarks\XmlNext.Text.Xml.StartupProbe\run-startup-probe.ps1
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\XmlNext.Text.Xml\XmlNext.Text.Xml.csproj" />
+    <ProjectReference Include="..\..\src\XmlNext.Text.Xml.SourceGeneration\XmlNext.Text.Xml.SourceGeneration.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

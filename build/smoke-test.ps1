@@ -1,16 +1,16 @@
 #Requires -Version 7
 <#
 .SYNOPSIS
-  Uses the packed packages as a consumer would: a new project with System.Text.Xml and System.Text.Xml.Build generates a
+  Uses the packed packages as a consumer would: a new project with XmlNext.Text.Xml and XmlNext.Text.Xml.Build generates a
   model from a schema at build time, serializes it with the source-generated context (the generator ships in the
-  System.Text.Xml package) and through XmlContent (System.Text.Xml.Http), and the dotnet-xmlgen tool installs and runs.
+  XmlNext.Text.Xml package) and through XmlContent (XmlNext.Text.Xml.Http), and the dotnet-xmlgen tool installs and runs.
 
 .EXAMPLE
   ./build/pack.ps1; ./build/smoke-test.ps1
 #>
 param(
     [string] $Packages = (Join-Path $PSScriptRoot '..' 'artifacts' 'packages'),
-    [string] $PackageIdBase = 'XmlNext',
+    [string] $PackageIdBase = 'XmlNext.Text.Xml',
     [string] $ToolPackageId = 'XmlNext.dotnet-xmlgen'
 )
 
@@ -73,7 +73,7 @@ try {
 
     @'
 using System.Net.Http.Xml;
-using System.Text.Xml;
+using XmlNext.Text.Xml;
 using Smoke;
 
 var order = new Order { Id = 7, Customer = "Contoso", Quantity = 2 };
@@ -85,7 +85,7 @@ if (read.Id != 7 || read.Customer != "Contoso" || read.Quantity != 2)
     return 1;
 }
 
-// System.Text.Xml.Http: XmlContent writes what the serializer writes, and ReadFromXmlAsync reads it back.
+// XmlNext.Text.Xml.Http: XmlContent writes what the serializer writes, and ReadFromXmlAsync reads it back.
 using var content = XmlContent.Create(order, SmokeXmlContext.Default.Order);
 string body = await content.ReadAsStringAsync();
 using var received = XmlContent.Create(order, SmokeXmlContext.Default.Order);
@@ -101,7 +101,7 @@ Console.WriteLine("OK");
 return 0;
 '@ | Set-Content (Join-Path $work 'Program.cs')
 
-    Write-Host '--- build and run (System.Text.Xml.Build generates the model; the source generator its context)'
+    Write-Host '--- build and run (XmlNext.Text.Xml.Build generates the model; the source generator its context)'
     foreach ($framework in 'net10.0', 'net11.0') {
         Write-Host "    ($framework)"
         dotnet run --project (Join-Path $work 'Smoke.csproj') -c Release -f $framework

@@ -1,6 +1,6 @@
 using System.Xml.Schema;
 
-namespace System.Text.Xml.Tools.Cli;
+namespace XmlNext.Text.Xml.Tools.Cli;
 
 /// <summary><c>dotnet xmlgen infer</c>: XML Schemas from sample documents (<see cref="XmlSchemaInferrer"/>).</summary>
 internal static class SchemaInference

@@ -12,10 +12,10 @@
     <VersionSuffix Condition="'$(VersionSuffix)' == '' and '$(Version)' == ''">preview</VersionSuffix>
 
     <!--
-      Package ids: XmlNext, XmlNext.Soap, ... (nuget.org reserves System.* for Microsoft), and XmlNext.dotnet-xmlgen
-      for the tool, whose command stays dotnet-xmlgen. Assembly and namespace names are System.Text.Xml.*.
+      Package ids are the assembly names: XmlNext.Text.Xml, XmlNext.Text.Xml.Soap, ..., and XmlNext.dotnet-xmlgen for
+      the tool, whose command stays dotnet-xmlgen.
     -->
-    <XmlPackageIdBase Condition="'$(XmlPackageIdBase)' == ''">XmlNext</XmlPackageIdBase>
+    <XmlPackageIdBase Condition="'$(XmlPackageIdBase)' == ''">XmlNext.Text.Xml</XmlPackageIdBase>
     <XmlToolPackageId Condition="'$(XmlToolPackageId)' == ''">XmlNext.dotnet-xmlgen</XmlToolPackageId>
 
     <IsPackable>true</IsPackable>

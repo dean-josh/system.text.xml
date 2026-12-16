@@ -3,7 +3,7 @@ obj/
 .vs/
 *.user
 TestResults/
-benchmarks/System.Text.Xml.StartupProbe/results/
+benchmarks/XmlNext.Text.Xml.StartupProbe/results/
 artifacts/
 .nuget/
 BenchmarkDotNet.Artifacts/
